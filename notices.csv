@@ -7421,3 +7421,21 @@ MV Caledonian Isles will berth overnight in Brodick, as a result the 19:20 depar
 2026-11-30T15:31:15+00:00,301,routestatus-21b14c96-fb38-4abe-91c4-23b8d6b5abfc,Monday 30 November ,SAILING,ALL_SAILINGS_CANCELLED,Weather,2026-11-29T11:53:00.000Z,2026-12-01T00:00:00.000Z,2026-11-30T15:23:01.602Z,"Due to continuing bad weather and swell conditions, this service is now **cancelled** for the day.
  
 Service is expected resume tomorrow at 07:30 with the departure from Brodick."
+2026-11-30T16:01:25+00:00,003,routestatus-1a1cac6d-10dc-4dba-aeba-e34e18140b09,Monday 30 November ,SAILING,DISRUPTIONS,Weather,2026-11-29T19:03:00.000Z,2026-12-01T00:00:00.000Z,2026-11-30T15:56:14.851Z,"MV Caledonian Isles will depart at 16:40 from Brodick as timetabled. However, due to weather conditions, berthing at Ardrossan is not guaranteed and the vessel may have to return to Brodick.
+
+If MV Caledonian Isles successfully berths at Ardrossan, the 18:00 sailing from Ardrossan will operate on a **load and go basis**.
+
+Once this sailing is disembarked, checked-in passengers will be loaded and the vessel will depart earlier than scheduled.
+
+Passengers are advised to arrive at Ardrossan port in plenty of time for check-in.
+
+MV Caledonian Isles will berth overnight in Brodick, as a result the 19:20 departing Brodick is **cancelled.**
+
+
+
+"
+2026-11-30T16:01:25+00:00,003,routestatus-b133d0ef-ab20-4384-9172-eb2f8526f79a,Tuesday 1 December ,SAILING,DISRUPTIONS,Operational,2026-12-01T11:42:00.000Z,2026-12-02T00:00:00.000Z,2026-11-30T15:52:07.228Z,"Due to MV Caledonian Isles berthing overnight in Brodick, the 07:00 departing Ardrossan is **cancelled.**
+
+Due to adverse weather and swell conditions, sailings from 11:05 onwards are liable to disruption or cancellation at short notice.
+
+No timber or livestock will be carried on morning sailings. "

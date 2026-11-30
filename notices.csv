@@ -7411,3 +7411,13 @@ Service is expected resume tomorrow at 07:30 with the departure from Brodick."
 2026-11-30T14:51:09+00:00,301,routestatus-5c48c7fe-8cf2-44f9-bd75-b9d32d9650ab,Tuesday 1 December,SAILING,BE_AWARE,Weather,2026-12-01T00:01:00.000Z,2026-12-02T00:00:00.000Z,2026-11-30T14:50:56.622Z,"Due to an adverse weather forecast, service is liable to disruption or cancellation at short notice.
  
 Timber and livestock will not be taken on the 07:30 departure from Brodick"
+2026-11-30T15:31:15+00:00,003,routestatus-1a1cac6d-10dc-4dba-aeba-e34e18140b09,Monday 30 November ,SAILING,DISRUPTIONS,Weather,2026-11-29T19:03:00.000Z,2026-12-01T00:00:00.000Z,2026-11-30T15:22:18.010Z,"There will be a review at 15:30 for the 16:40 sailing from Brodick and 18:00 sailing from Ardrossan.
+
+MV Caledonian Isles will berth overnight in Brodick, as a result the 19:20 departing Brodick is **cancelled.**
+
+
+
+"
+2026-11-30T15:31:15+00:00,301,routestatus-21b14c96-fb38-4abe-91c4-23b8d6b5abfc,Monday 30 November ,SAILING,ALL_SAILINGS_CANCELLED,Weather,2026-11-29T11:53:00.000Z,2026-12-01T00:00:00.000Z,2026-11-30T15:23:01.602Z,"Due to continuing bad weather and swell conditions, this service is now **cancelled** for the day.
+ 
+Service is expected resume tomorrow at 07:30 with the departure from Brodick."

@@ -7637,3 +7637,13 @@ Customers are asked to check-in at their normal time for remaining sailings to a
 2026-12-09T15:20:59+00:00,301,routestatus-d9bb0e90-39da-499c-8a44-a188270070c0,Thursday 10 December,SAILING,BE_AWARE,Weather,2026-12-09T15:18:00.000Z,2026-12-12T00:00:00.000Z,2026-12-09T15:19:21.328Z,"Due to an adverse weather forecast of strong north westerly winds, service is liable to disruption or cancellation at short notice. 
  
 Livestock and timber will not be carried on the first sailing at 07:30 from Brodick. "
+2026-12-09T19:50:56+00:00,003,routestatus-1f7346de-ad7e-4567-8198-0d2fca179fd8,Thursday 10 December,SAILING,DISRUPTIONS,Weather,2026-12-08T16:00:00.000Z,2026-12-11T00:00:00.000Z,2026-12-09T19:47:42.746Z,"Due to and adverse weather forecast of strong winds, the following sailings are **cancelled**:
+
+**Depart** Ardrossan - 07:00
+
+**Depart** Brodick - 08:20
+
+An update regarding later sailings will be provided at approx. 08:30
+
+Service is liable to disruption or cancellation at short notice. 
+"

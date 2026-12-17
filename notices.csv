@@ -7829,3 +7829,11 @@ Due to forecast adverse weather, all further sailings following the 10:15 today 
 "
 2026-12-17T12:10:59+00:00,301,routestatus-29fb0ac0-5be2-4a00-a31c-11ad333ec3da,Thursday 17 December,SAILING,ALL_SAILINGS_CANCELLED,Weather,2026-12-16T15:32:00.000Z,2026-12-18T00:00:00.000Z,2026-12-17T12:07:34.692Z,"Due to forecast adverse weather, all further sailings following the 10:15 today are **cancelled.**
 "
+2026-12-17T14:50:55+00:00,003,routestatus-e4d05e07-007a-4f06-b5da-bcb3b2e34469,Thursday 17 December ,SAILING,DISRUPTIONS,Weather,2026-12-16T20:02:00.000Z,2026-12-18T00:00:00.000Z,2026-12-17T14:39:18.322Z,"Due to strong southerly winds gusting in excess of 57mph the following sailings have been **cancelled** :
+
+**Depart** Brodick - 16:40 and 19:20
+
+**Depart** Ardrossan - 18:00
+ 
+The 15:20 departure Ardrossan will be the last sailing of the day.
+"

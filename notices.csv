@@ -7849,3 +7849,10 @@ The 15:20 departure Ardrossan will be the last sailing of the day.
 2026-12-18T00:01:38+00:00,003,routestatus-9ffe2995-f5d4-4679-9843-f0d60210a816,Friday 25 December and 1 January,SERVICE,NONE,,2026-12-17T09:32:00.000Z,2027-01-02T00:00:00.000Z,2026-12-17T10:51:17.112Z,No service operates Friday 25 December and 1 January
 2026-12-18T00:01:38+00:00,301,routestatus-21ce53a2-e290-4a98-9e88-736f654ba754,Friday 25 December and 1 January,SERVICE,NONE,,2026-12-17T10:35:00.000Z,2027-01-02T00:00:00.000Z,2026-12-17T10:51:28.455Z,No service operates Friday 25 December and 1 January
 2026-12-18T05:41:02+00:00,003,routestatus-c1508017-e71b-40d8-9560-dc1d86cfb614,Friday 18 December ,SAILING,DISRUPTIONS,Weather,2026-12-18T08:03:00.000Z,2026-12-18T08:05:00.000Z,2026-12-18T05:33:06.607Z,"Due to MV Caledonian Isles berthing in Brodick overnight, the 07:00 sailing departing Ardrossan is **cancelled**. "
+2026-12-18T06:51:02+00:00,003,routestatus-c1508017-e71b-40d8-9560-dc1d86cfb614,Friday 18 December ,SAILING,DISRUPTIONS,Weather,2026-12-18T08:03:00.000Z,2026-12-18T08:05:00.000Z,2026-12-18T06:48:39.796Z,"Due to MV Caledonian Isles berthing in Brodick overnight, the 07:00 sailing departing Ardrossan is **cancelled**. 
+
+Due to an overnight forecast of southeasterly winds, the 19:20 sailing from Brodick is liable to disruption, cancellation or possible diversion to Troon. 
+
+An update will be provided at approx. 15:30 this afternoon.
+
+"

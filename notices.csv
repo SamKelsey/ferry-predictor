@@ -7883,3 +7883,5 @@ Service is expected to operate as timetabled, however this is dependent both on 
 
 Service is expected to operate as timetabled, however this is dependent both on the wind forecast and functionality of the sector light.
 "
+2026-12-20T08:11:00+00:00,003,routestatus-9ffe2995-f5d4-4679-9843-f0d60210a816,Friday 25 December and 1 January,SERVICE,NONE,,2026-12-17T09:32:00.000Z,2027-01-02T00:00:00.000Z,2026-12-20T08:08:46.818Z,No service operates Friday 25 December and 1 January
+2026-12-20T08:11:00+00:00,301,routestatus-21ce53a2-e290-4a98-9e88-736f654ba754,Friday 25 December and 1 January,SERVICE,NONE,,2026-12-17T10:35:00.000Z,2027-01-02T00:00:00.000Z,2026-12-20T08:10:37.341Z,No service operates Friday 25 December and 1 January

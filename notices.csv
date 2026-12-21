@@ -7887,3 +7887,14 @@ Service is expected to operate as timetabled, however this is dependent both on 
 2026-12-20T08:11:00+00:00,301,routestatus-21ce53a2-e290-4a98-9e88-736f654ba754,Friday 25 December and 1 January,SERVICE,NONE,,2026-12-17T10:35:00.000Z,2027-01-02T00:00:00.000Z,2026-12-20T08:10:37.341Z,No service operates Friday 25 December and 1 January
 2026-12-20T15:50:55+00:00,003,routestatus-af4456af-989c-4341-8f65-e9b48f2b12af,Sunday 20 December,SAILING,NONE,Weather,2026-12-20T00:01:00.000Z,2026-12-20T18:00:00.000Z,2026-12-20T15:50:03.308Z,"Due to improved conditions, service is no longer liable to disruption.
 "
+2026-12-21T11:41:04+00:00,301,routestatus-0d2115dd-2bf4-4d1d-b1ea-12b13dc71f2c,Wednesday 23 December,SAILING,BE_AWARE,Weather,2026-12-23T00:00:00.000Z,2026-12-24T00:00:00.000Z,2026-12-21T11:35:51.316Z,"MV Alfred intends to reposition to Troon.  
+
+Please note due to forecast adverse weather, all sailings are at heightened risk of disruption or cancellation at short notice.
+
+Customers are advised to travel on Tuesday 22 December if possible."
+2026-12-21T11:41:04+00:00,301,routestatus-519033ce-353b-48b3-87d9-42567caca4d6,Thursday 24 December,SAILING,BE_AWARE,Weather,2026-12-24T00:00:00.000Z,2026-12-25T00:00:00.000Z,2026-12-21T11:37:24.609Z,"Due to forecast adverse weather, all sailings are liable to disruption or cancellation at short notice."
+2026-12-21T11:41:04+00:00,301,routestatus-b374f8a5-5f01-44dc-bb76-9c27dafe5cc2,Tuesday 22 December,SAILING,BE_AWARE,Weather,2026-12-21T11:28:00.000Z,2026-12-23T00:00:00.000Z,2026-12-21T11:32:33.355Z,"Due to forecast adverse weather on Wednesday 23 December and to provide additional capacity, MV Alfred have agreed to postpone their maintenance period and will operate the following additional sailings:
+
+**Depart** Troon - 14:10 & 18:10
+
+**Depart** Brodick - 16:00"

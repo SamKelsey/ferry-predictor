@@ -599,7 +599,7 @@ h1 {
 .confetti:nth-child(4n + 3) { background: var(--accent); }
 .confetti:nth-child(4n + 4) { background: var(--ink); }
 
-.toot {
+.shout {
   position: absolute;
   right: -10px;
   bottom: 22px;
@@ -607,15 +607,67 @@ h1 {
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
   background: var(--paper);
-  box-shadow: 0 0 0 1.5px var(--likely);
+  box-shadow: 0 0 0 1.5px var(--tone);
   white-space: nowrap;
   font: 600 0.72rem var(--mono);
   letter-spacing: 0.06em;
-  color: var(--likely);
+  color: var(--tone);
   transform-origin: bottom right;
-  animation: toot 1.4s var(--settle) both;
+  animation: shout 1.4s var(--settle) both;
   animation-delay: calc(var(--index) * 45ms + 0.75s);
 }
+
+.unlikely .track {
+  --sail-for: 2.2s;
+  --furthest: calc(var(--chance) + 58px);
+}
+
+.unlikely .fill {
+  animation-name: fill-and-ebb;
+}
+
+.unlikely .marker {
+  animation-name: blown-back;
+}
+
+.unlikely .marker svg {
+  animation:
+    rock var(--sail-for) ease-in-out both,
+    idle 2s ease-in-out infinite;
+  animation-delay: var(--sail-delay), calc(var(--sail-delay) + var(--sail-for));
+}
+
+.unlikely .shout {
+  right: auto;
+  left: calc(100% + 5px);
+  bottom: 3px;
+  line-height: 1.5;
+  transform-origin: bottom left;
+  animation-delay: calc(var(--sail-delay) + var(--sail-for) * 0.35);
+}
+
+.gust {
+  position: absolute;
+  top: 0;
+  left: calc(var(--furthest) + 72px);
+  pointer-events: none;
+}
+
+.streak {
+  --gust-delay: 0s;
+  position: absolute;
+  top: -14px;
+  width: 34px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0;
+  animation: streak 0.5s linear 2;
+  animation-delay: calc(var(--sail-delay) + var(--sail-for) * 0.28 + var(--gust-delay));
+}
+
+.streak:nth-child(2) { --gust-delay: 0.15s; top: -8px; }
+.streak:nth-child(3) { --gust-delay: 0.3s; top: -2px; }
 
 .history {
   grid-area: history;
@@ -872,6 +924,32 @@ h1 {
   }
 }
 
+@keyframes blown-back {
+  0% { left: 0; animation-timing-function: ease-out; }
+  40% { left: var(--furthest); animation-timing-function: ease-in-out; }
+  100% { left: var(--chance); }
+}
+
+@keyframes fill-and-ebb {
+  0% { width: 0; animation-timing-function: ease-out; }
+  40% { width: var(--furthest); animation-timing-function: ease-in-out; }
+  100% { width: var(--chance); }
+}
+
+@keyframes rock {
+  0%, 25% { rotate: 0deg; }
+  50% { rotate: -13deg; }
+  65% { rotate: -7deg; }
+  80% { rotate: -10deg; }
+  100% { rotate: 0deg; }
+}
+
+@keyframes streak {
+  0% { opacity: 0; translate: 40px 0; }
+  25% { opacity: 0.75; }
+  100% { opacity: 0; translate: -110px 0; }
+}
+
 @keyframes ride {
   from { rotate: -3deg; translate: 0 0.5px; }
   to { rotate: 3deg; translate: 0 -1.5px; }
@@ -907,7 +985,7 @@ h1 {
   }
 }
 
-@keyframes toot {
+@keyframes shout {
   0% {
     opacity: 0;
     scale: 0.4;
@@ -941,7 +1019,9 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .celebration {
+  .celebration,
+  .gust,
+  .shout {
     display: none;
   }
 
@@ -949,6 +1029,7 @@ h1 {
   .fill,
   .marker,
   .marker svg,
+  .unlikely .marker svg,
   .ferry .smoke circle,
   .history-ferry svg,
   .thumb {

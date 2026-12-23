@@ -46,8 +46,10 @@ export function SailingRow({ sailing, now, today, index, disrupted, deepDive }: 
               <span className="track" aria-hidden="true" style={{ '--chance': `${chance * 100}%` } as CSSProperties}>
                 <span className="sea" />
                 <span className="fill" />
+                {state === 'unlikely' && <Gust />}
                 <span className="marker">
                   <FerryDrawing width={40} height={22} />
+                  {state === 'unlikely' && <span className="shout">whoa!</span>}
                 </span>
                 {state === 'likely' && <Celebration />}
               </span>
@@ -79,7 +81,17 @@ function Celebration() {
       {Array.from({ length: CONFETTI_PIECES }, (_, piece) => (
         <span key={piece} className="confetti" style={{ '--piece': piece } as CSSProperties} />
       ))}
-      <span className="toot">toot toot!</span>
+      <span className="shout">toot toot!</span>
+    </span>
+  )
+}
+
+const GUST_STREAKS = 3
+
+function Gust() {
+  return (
+    <span className="gust">
+      {Array.from({ length: GUST_STREAKS }, (_, streak) => <span key={streak} className="streak" />)}
     </span>
   )
 }

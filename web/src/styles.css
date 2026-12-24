@@ -222,7 +222,8 @@ h1 {
   transition: rotate 0.25s var(--settle), translate 0.25s var(--settle);
 }
 
-.service-status[open] .chevron {
+.service-status[open] .chevron,
+.confidence-key [aria-expanded='true'] .chevron {
   rotate: 225deg;
   translate: 0 2px;
 }
@@ -312,14 +313,6 @@ h1 {
   border-bottom-color: var(--accent);
 }
 
-.caution {
-  margin: 1.25rem 0 0;
-  padding-left: 0.85rem;
-  border-left: 3px solid var(--accent);
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-}
-
 .sailings {
   margin: 0.5rem 0 0;
   padding: 0;
@@ -330,7 +323,7 @@ h1 {
   --tone: var(--ink-soft);
   display: grid;
   grid-template-columns: 6.5rem 1fr;
-  grid-template-areas: 'times verdict' '. notes' '. history';
+  grid-template-areas: 'times verdict' '. notes';
   gap: 0.2rem 1rem;
   padding: 1.15rem 0;
   border-bottom: 1px dashed var(--rule);
@@ -426,6 +419,188 @@ h1 {
   margin: 1rem 0 0.35rem;
 }
 
+/* Leaves room for the range's percentages even while they're hidden, so nothing moves when Deep dive is switched. */
+.track.ranged {
+  margin-bottom: 1.05rem;
+}
+
+/* Closed up at the ferry until Deep dive opens it. */
+.range {
+  --from: var(--chance);
+  --to: var(--chance);
+  --open-for: 0.6s;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.deep .range {
+  --from: var(--low);
+  --to: var(--high);
+  opacity: 1;
+}
+
+.deep .ranged .fill {
+  opacity: 0;
+}
+
+/* Full width and clipped, rather than sized to the range, so its waves line up with the sea's. */
+.reach {
+  position: absolute;
+  inset: 0;
+  mask: var(--wave) 0 50% / 44px 10px repeat-x;
+  background: var(--tone);
+  clip-path: inset(0 calc(100% - var(--to)) 0 var(--from));
+  transition: clip-path var(--open-for) var(--settle);
+}
+
+.water {
+  position: absolute;
+  top: 6px;
+  height: 20px;
+  left: var(--from);
+  right: calc(100% - var(--to));
+  background: linear-gradient(color-mix(in srgb, var(--tone) 24%, transparent), transparent);
+  transition: left var(--open-for) var(--settle), right var(--open-for) var(--settle);
+}
+
+.buoy {
+  position: absolute;
+  bottom: 1px;
+  line-height: 0;
+  transform: translateX(-50%);
+  transition: left var(--open-for) var(--settle);
+}
+
+.buoy.low { left: var(--from); }
+.buoy.high { left: var(--to); }
+
+.buoy-drawing {
+  flex: none;
+  overflow: visible;
+  transform-origin: 50% 90%;
+  animation: idle 3.2s ease-in-out infinite;
+}
+
+.buoy.high .buoy-drawing { animation-delay: -1.4s; }
+.buoy-drawing .lamp { fill: var(--calmac-yellow); }
+.buoy-drawing .frame { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.buoy-drawing .float { fill: var(--calmac-red); stroke: var(--ink); stroke-width: 0.8; }
+
+/* The labels sit just outside their buoys, but stay on the wave and off each other at the ends of it. */
+.end {
+  position: absolute;
+  top: 15px;
+  font: 0.72rem / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.end.low { right: clamp(2.6rem, calc(100% - var(--low)), calc(100% - 1.9rem)); }
+.end.high { left: min(var(--high), calc(100% - 1.9rem)); }
+
+/* Slides open to the height of what's in it. */
+.drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows 0.35s var(--settle), opacity 0.3s, visibility 0.35s;
+}
+
+.drawer.open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+}
+
+.drawer > div {
+  overflow: hidden;
+}
+
+.confidence-key {
+  margin: 0.4rem 0 0.5rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.confidence-key button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.7rem 0.95rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+}
+
+.confidence-key button:focus-visible {
+  outline-offset: -2px;
+}
+
+.confidence-key .chevron {
+  border-color: var(--ink);
+}
+
+.confidence-key p {
+  margin: 0 0.95rem 0.75rem;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.examples {
+  --tone: var(--ink);
+  --index: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0.2rem 0.95rem 0.9rem;
+  list-style: none;
+}
+
+.examples li {
+  display: flex;
+  flex-direction: column;
+}
+
+.examples .confidence {
+  font: 0.78rem var(--mono);
+}
+
+.examples .track.ranged {
+  margin: 1.1rem 0 0.9rem;
+}
+
+.examples .end {
+  display: none;
+}
+
+.example-meaning {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 34rem) {
+  .examples {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+}
+
+.sailing.open .chance {
+  font-size: 1.5rem;
+}
+
 .sea,
 .fill {
   position: absolute;
@@ -441,10 +616,12 @@ h1 {
 .fill {
   width: var(--chance);
   background: var(--tone);
+  transition: opacity 0.3s;
   animation: fill var(--sail-for) var(--settle) both;
   animation-delay: var(--sail-delay);
 }
 
+/* Beneath the buoys, so it doesn't hide them when they're close together. */
 .marker {
   position: absolute;
   top: 50%;
@@ -669,151 +846,6 @@ h1 {
 .streak:nth-child(2) { --gust-delay: 0.15s; top: -8px; }
 .streak:nth-child(3) { --gust-delay: 0.3s; top: -2px; }
 
-.history {
-  grid-area: history;
-  display: grid;
-  grid-template-columns: 2.1rem 1fr;
-  grid-template-rows: 5.5rem auto;
-  column-gap: 0.45rem;
-  margin: 0.8rem 0 0.1rem;
-}
-
-.history-axis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  margin: -0.3rem 0;
-  font: 0.6rem / 1 var(--mono);
-  color: var(--ink-soft);
-  text-align: right;
-}
-
-.history-plot {
-  position: relative;
-}
-
-.history-lines {
-  display: block;
-  height: 100%;
-}
-
-.history-grid,
-.history-lines svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.history-plot .history-grid {
-  position: absolute;
-  inset: 0;
-}
-
-.history-grid line {
-  stroke: var(--rule);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.history-band {
-  fill: color-mix(in srgb, var(--tone) 14%, transparent);
-}
-
-.history-edge,
-.history-middle {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.history-edge {
-  stroke: color-mix(in srgb, var(--tone) 55%, transparent);
-  stroke-width: 1.25;
-}
-
-.history-middle {
-  stroke: var(--tone);
-  stroke-width: 2.5;
-}
-
-.history-ferry {
-  --sail-delay: calc(var(--index) * 45ms + 0.15s);
-  position: absolute;
-  z-index: 1;
-  line-height: 0;
-  transform: translate(-56%, -84%);
-}
-
-.history-ferry svg {
-  overflow: visible;
-  transform-origin: 50% 85%;
-  animation: idle 3.6s ease-in-out calc(var(--sail-delay) + 1.8s) infinite;
-}
-
-.history-days {
-  grid-column: 2;
-  display: flex;
-  margin-top: 0.4rem;
-}
-
-.history-days span {
-  flex: 1;
-  font: 0.6rem / 1.25 var(--mono);
-  color: var(--ink-soft);
-  text-align: center;
-}
-
-.history-days .today {
-  color: var(--ink);
-}
-
-.history-key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 1.1rem;
-  margin: 1rem 0 0;
-  padding: 0.7rem 0.9rem;
-  border-radius: 12px;
-  background: var(--well);
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-
-.history-key p {
-  flex-basis: 100%;
-  margin: 0;
-  color: var(--ink);
-}
-
-.history-key span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font: 0.72rem var(--mono);
-}
-
-.history-key i {
-  display: inline-block;
-  width: 1.4rem;
-  border-top: 2.5px solid var(--hopeful);
-  border-radius: 2px;
-}
-
-.history-key i.edge {
-  height: 0.55rem;
-  border: solid color-mix(in srgb, var(--hopeful) 55%, transparent);
-  border-width: 1.25px 0;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--hopeful) 14%, transparent);
-}
-
-.history-key .ferry .smoke {
-  display: none;
-}
-
 .notes {
   grid-area: notes;
   display: flex;
@@ -822,6 +854,54 @@ h1 {
   font: 0.78rem var(--mono);
   color: var(--ink-soft);
 }
+
+/* Shown with the range in Deep dive. Its meter is neutral, as colour already says how likely the ferry is to sail. */
+.confidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+
+.deep .confidence {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* On a phone it would wrap and leave a gap while hidden, so it goes in the free space under the arrival time. */
+@media (max-width: 30rem) {
+  .sailing { position: relative; }
+
+  .sailing .confidence {
+    position: absolute;
+    left: 0;
+    bottom: 1.15rem;
+    width: 6.5rem;
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+}
+
+.meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.meter i {
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.meter i:nth-child(2) { height: 7px; }
+.meter i:nth-child(3) { height: 10px; }
+.low .meter i:nth-child(n + 2),
+.medium .meter i:nth-child(3) { opacity: 0.25; }
 
 .notes a {
   color: inherit;
@@ -1031,15 +1111,22 @@ h1 {
 
   .sailing,
   .fill,
+  .buoy-drawing,
   .marker,
   .marker svg,
   .unlikely .marker svg,
   .ferry .smoke circle,
-  .history-ferry svg,
   .thumb {
     animation: none;
   }
 
+  .fill,
+  .range,
+  .reach,
+  .water,
+  .buoy,
+  .drawer,
+  .confidence,
   .thumb,
   .choice,
   .choice button,

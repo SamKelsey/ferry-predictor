@@ -823,6 +823,10 @@ h1 {
   color: var(--ink-soft);
 }
 
+.notes a {
+  color: inherit;
+}
+
 .status {
   color: var(--accent);
 }

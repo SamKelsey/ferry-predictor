@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { FerryDrawing } from './Ferry'
 import { ForecastHistory } from './ForecastHistory'
-import { localTime, outlook, type Sailing } from './predictions'
+import { SERVICE_STATUS, localTime, outlook, type Sailing } from './predictions'
 
 type Props = {
   sailing: Sailing
@@ -59,6 +59,7 @@ export function SailingRow({ sailing, now, today, index, disrupted, deepDive }: 
       </div>
 
       <div className="notes">
+        {cancelled && sailing.cancelled_by && <a href={SERVICE_STATUS}>CalMac notice: {sailing.cancelled_by}</a>}
         {sailing.status === 'DELAYED' && sailing.rescheduled_departs && (
           <span className="status">Delayed to {localTime(sailing.rescheduled_departs)}</span>
         )}

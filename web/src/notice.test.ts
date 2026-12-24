@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { paragraphs, routeFor, routeOn, type Notice, type Route } from './notice'
+import { paragraphs, pauses, routeFor, routeOn, type Notice, type Route } from './notice'
 
 describe('paragraphs', () => {
   it('splits on blank lines and keeps bold text', () => {
@@ -87,5 +87,17 @@ describe('routeOn', () => {
     const on = routeOn(route, day)
     expect(on?.status).toBe(status)
     expect(on?.notices.map((n) => n.title)).toEqual(titles)
+  })
+})
+
+describe('pauses', () => {
+  const notice = (read?: boolean) => ({ read }) as Notice
+
+  it.each([
+    { name: 'every notice read', notices: [notice(true), notice(true)], expected: false },
+    { name: 'one not read yet', notices: [notice(true), notice(false)], expected: true },
+    { name: 'predictions made before notices were read', notices: [notice()], expected: true },
+  ])('$name', ({ notices, expected }) => {
+    expect(pauses({ route: 'TRO', status: 'DISRUPTIONS', notices })).toBe(expected)
   })
 })

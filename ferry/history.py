@@ -3,8 +3,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from ferry import calmac, logbook
-from ferry.poll import REMOVED
+from ferry import calmac, logbook, outcomes
 from ferry.routes import ROUTE_CODES
 
 WINDOWS = (1, 7, 28)
@@ -28,20 +27,23 @@ def cancellations(sailings: pd.DataFrame, outcomes: pd.DataFrame, days_before: n
     return pd.DataFrame(columns, index=sailings.index)
 
 
-def observed(logged_sailings: list[logbook.Row], logged_notices: list[logbook.Row], before: str) -> pd.DataFrame:
+def observed(logged_sailings: list[logbook.Row], logged_notices: list[logbook.Row], readings: list[logbook.Row], before: str) -> pd.DataFrame:
     """
     What happened to every logged sailing dated before `before`, in the shape `cancellations` reads.
-    A sailing is cancelled if CalMac stopped listing it or marked it cancelled. On a day with neither, every sailing counts as
-    cancelled if a notice cancelled the whole day, which covers days from before the poll logged removed sailings.
+    A sailing is cancelled if `outcomes.cancelled` says so. On a day with none, every sailing counts as cancelled if a notice
+    nobody has read is marked as cancelling the whole day, which covers days from before the poll logged removed sailings.
     """
     latest = pd.DataFrame(logbook.latest(logged_sailings, ('route_code', 'origin', 'destination', 'departs')).values())
     if latest.empty:
         return pd.DataFrame({'route': [], 'date': pd.to_datetime([]), 'cancelled': []})
     latest = latest[(latest.sailing_date < before) & latest.route_code.isin(ROUTE_CODES)]
-    marked = latest.status.isin(['CANCELLED', REMOVED])
+    cancelled_sailings = outcomes.cancelled(logged_sailings, readings)
+    marked = [key in cancelled_sailings for key in latest[list(outcomes.SAILING)].itertuples(index=False, name=None)]
     day = list(zip(latest.route_code, latest.sailing_date))
     marked_days = {d for d, m in zip(day, marked) if m}
-    whole_days = cancelled_days(logged_notices, sorted({d for _, d in day}))
+    read = {(r['route_code'], r['id']) for r in readings}
+    unread = [n for n in logged_notices if (n['route_code'], n['id']) not in read]
+    whole_days = cancelled_days(unread, sorted({d for _, d in day}))
     cancelled = [m or (d not in marked_days and d in whole_days) for d, m in zip(day, marked)]
     return pd.DataFrame({
         'route': latest.route_code.map(ROUTE_CODES).to_numpy(),

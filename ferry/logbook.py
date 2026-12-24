@@ -39,15 +39,18 @@ def missing(logged: list[Row], observed: list[Row], key: tuple[str, ...]) -> lis
 def record(path: Path, observed: list[Row], key: tuple[str, ...], observed_at: str) -> int:
     """Appends the observed rows that changed since they were last logged, and returns how many there were."""
     new = [{OBSERVED_AT: observed_at, **r} for r in changes(read(path), observed, key)]
-    if not new:
-        return 0
+    if new:
+        append(path, new)
+    return len(new)
+
+
+def append(path: Path, rows: list[Row]) -> None:
     write_header = not path.exists()
     with path.open('a', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=list(new[0]))
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         if write_header:
             writer.writeheader()
-        writer.writerows(new)
-    return len(new)
+        writer.writerows(rows)
 
 
 def _key(r: Row, key: tuple[str, ...]) -> tuple[str, ...]:

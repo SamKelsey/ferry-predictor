@@ -9,6 +9,8 @@ export type Sailing = {
   status: string
   gust_knots: number | null
   chance_of_sailing: number | null
+  /** The title of the CalMac notice that cancelled it, if that's how we know. */
+  cancelled_by?: string | null
   /** The chance the page showed at the end of every hour, grouped by day, oldest first, up to now. */
   history?: DayOfForecasts[]
 }
@@ -28,6 +30,7 @@ export type Port = 'Troon' | 'Ardrossan'
 export type Direction = 'To Brodick' | 'From Brodick'
 export type Outlook = 'likely' | 'hopeful' | 'possible' | 'doubtful' | 'unlikely'
 
+export const SERVICE_STATUS = 'https://www.calmac.co.uk/service-status'
 const LONDON = 'Europe/London'
 const DAY_MS = 86_400_000
 const time = new Intl.DateTimeFormat('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })

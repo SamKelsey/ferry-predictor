@@ -41,7 +41,10 @@ def removed(logged: list[logbook.Row], observed: list[logbook.Row], start: date,
     """Logged sailings from `start` up to `end` that CalMac no longer lists, with status REMOVED.
 
     CalMac drops a cancelled sailing from its timetable rather than marking it CANCELLED, so a sailing that disappears is the only sign.
+    If nothing at all is listed, CalMac's timetable is down rather than every sailing cancelled, so nothing is removed.
     """
+    if not observed:
+        return []
     return [
         {**r, 'status': REMOVED}
         for r in logbook.missing(logged, observed, SAILING_KEY)

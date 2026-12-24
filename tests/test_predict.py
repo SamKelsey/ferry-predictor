@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, timezone
 
 import numpy as np
@@ -65,7 +66,7 @@ def test_routes_take_the_worst_live_sailing_notice():
         '301': [notice('NONE'), notice('BE_AWARE', starts='2026-10-19T19:45:00.000Z', ends='2026-10-21T00:00:00.000Z')],
     }
 
-    rows = predict.routes(notices, '2026-10-19T07:00:00+00:00')
+    rows = predict.routes(notices, '2026-10-19T07:00:00+00:00', set())
 
     assert [(r['route'], r['status'], [n['status'] for n in r['notices']]) for r in rows] == [
         ('ARD', 'DISRUPTIONS', ['DISRUPTIONS', 'BE_AWARE']),
@@ -74,7 +75,7 @@ def test_routes_take_the_worst_live_sailing_notice():
     assert rows[0]['notices'][0] == {
         'title': 'Monday 19 October', 'status': 'DISRUPTIONS', 'reason': 'Emergency',
         'starts': '2026-10-19T05:00:00.000Z', 'ends': '2026-10-19T23:00:00.000Z',
-        'updated_at': '2026-10-19T06:00:00.000Z', 'detail': 'The following sailings are **cancelled**',
+        'updated_at': '2026-10-19T06:00:00.000Z', 'detail': 'The following sailings are **cancelled**', 'read': True,
     }
 
 
@@ -100,7 +101,7 @@ def test_dropped_brings_back_a_cancelled_days_sailings_as_cancelled():
         '301': [notice('DISRUPTIONS', starts='2026-10-26T19:45:00.000Z', ends='2026-10-28T00:00:00.000Z')],
     }
 
-    found = predict.dropped(logged, [still_listed], notices, date(2026, 10, 26), date(2026, 11, 3))
+    found = predict.dropped(logged, [still_listed], notices, set(), date(2026, 10, 26), date(2026, 11, 3))
 
     assert found == [calmac.Sailing('2026-10-27', '003', 'Ardrossan', 'Brodick', '2026-10-27T07:00:00.000Z',
                                     '2026-10-27T08:00:00.000Z', None, 'CANCELLED')]
@@ -111,7 +112,7 @@ def test_dropped_uses_the_latest_logged_timetable():
     new = {**old, 'observed_at': '2026-10-22T00:00:00+00:00', 'arrives': '2026-10-27T08:05:00.000Z'}
     notices = {'003': [notice('ALL_SAILINGS_CANCELLED', starts='2026-10-26T19:45:00.000Z', ends='2026-10-28T00:00:00.000Z')]}
 
-    [found] = predict.dropped([old, new], [], notices, date(2026, 10, 26), date(2026, 11, 3))
+    [found] = predict.dropped([old, new], [], notices, set(), date(2026, 10, 26), date(2026, 11, 3))
 
     assert found.arrives == '2026-10-27T08:05:00.000Z'
 
@@ -146,3 +147,25 @@ def test_hourly_history_gives_the_chance_shown_at_the_end_of_each_hour_by_day():
         {'date': '2026-10-26', 'chances': [0.9, 0.8, 0.8]},
         {'date': '2026-10-27', 'chances': [0.8, 0.6, 0.6]},
     ]
+
+
+@pytest.mark.parametrize('sub_status, detail, cancelled, expected', [
+    pytest.param('DISRUPTIONS', 'v1', '[]', set(), id='read'),
+    pytest.param('DISRUPTIONS', 'v2', '[]', {('003', 'n1')}, id='edited since it was read'),
+    pytest.param('ALL_SAILINGS_CANCELLED', 'v1', '[]', {('003', 'n1')}, id='marked as cancelling everything, but nothing found'),
+    pytest.param('ALL_SAILINGS_CANCELLED', 'v1', '[["a", "b", "c"]]', set(), id='cancellations found'),
+])
+def test_unread(sub_status, detail, cancelled, expected):
+    current = replace(notice(sub_status), id='n1', detail=detail)
+    logged = [{'observed_at': 't0', 'route_code': '003', 'id': 'n1', 'detail': 'v1'}]
+    readings = [{'observed_at': 't0', 'route_code': '003', 'id': 'n1', 'cancelled': cancelled}]
+
+    assert predict.unread({'003': [current]}, logged, readings) == expected
+
+
+def test_dropped_brings_back_a_sailing_a_notice_cancelled():
+    logged = [logged_sailing('301', 'Troon', 'Brodick', '2026-10-27T07:15:00.000Z'), logged_sailing('301', 'Troon', 'Brodick', '2026-10-27T10:15:00.000Z')]
+
+    found = predict.dropped(logged, [], {}, {('Troon', 'Brodick', '2026-10-27T07:15:00.000Z')}, date(2026, 10, 26), date(2026, 11, 3))
+
+    assert [(s.departs, s.status) for s in found] == [('2026-10-27T07:15:00.000Z', 'CANCELLED')]

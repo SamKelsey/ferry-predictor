@@ -1,7 +1,8 @@
 import hashlib
 import json
 import sys
-from dataclasses import asdict
+from collections.abc import Collection
+from dataclasses import asdict, replace
 from bisect import bisect_right
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
@@ -10,7 +11,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from ferry import calmac, features, history, logbook, model, openmeteo
+from ferry import calmac, features, history, logbook, model, openmeteo, outcomes
 from ferry.routes import PORT_PAIRS, ROUTE_CODES
 
 DAYS_AHEAD = 8
@@ -29,11 +30,14 @@ def main(model_path: Path, out_path: Path, log_path: Path | None, data_dir: Path
     found = [s for origin, destination in PORT_PAIRS for s in calmac.sailings(origin, destination, today, end)]
     logged_sailings = logbook.read(data_dir / 'sailings.csv') if data_dir else []
     logged_notices = logbook.read(data_dir / 'notices.csv') if data_dir else []
-    found += dropped(logged_sailings, found, notices, today, end)
+    readings = logbook.read(data_dir / 'readings.csv') if data_dir else []
+    by_notice = outcomes.cancelled_by_notice(readings)
+    found += dropped(logged_sailings, found, notices, by_notice, today, end)
+    found = [replace(s, status='CANCELLED') if (s.origin, s.destination, s.departs) in by_notice else s for s in found]
     sailings = features.timetable(frame(found))
     hourly = features.local(openmeteo.forecast(today - timedelta(days=1), end))
     leads = (sailings.date - pd.Timestamp(today)).dt.days.to_numpy()
-    X = features.build(hourly, sailings, history.observed(logged_sailings, logged_notices, today.isoformat()), leads)
+    X = features.build(hourly, sailings, history.observed(logged_sailings, logged_notices, readings, today.isoformat()), leads)
 
     risk = model.risk(model.load(model_path), X, leads)
 
@@ -44,15 +48,17 @@ def main(model_path: Path, out_path: Path, log_path: Path | None, data_dir: Path
         logbook.record(log_path, log_rows(rows, today, model_sha256), LOG_KEY, generated_at)
     earlier = hourly_history(logbook.read(log_path), datetime.fromisoformat(generated_at)) if log_path else {}
     for row in rows:
-        row['history'] = earlier.get(tuple(row[k] for k in LOG_KEY), [])
+        key = tuple(row[k] for k in LOG_KEY)
+        row['history'] = earlier.get(key, [])
+        row['cancelled_by'] = by_notice[key]['title'].strip() if key in by_notice else None
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps({'generated_at': generated_at, 'sailings': rows, 'routes': routes(notices, generated_at)}, indent=1))
+    out_path.write_text(json.dumps({'generated_at': generated_at, 'sailings': rows, 'routes': routes(notices, generated_at, unread(notices, logged_notices, readings))}, indent=1))
 
 
-def dropped(logged: list[logbook.Row], found: list[calmac.Sailing], notices: dict[str, list[calmac.Notice]], today: date, end: date) -> list[calmac.Sailing]:
+def dropped(logged: list[logbook.Row], found: list[calmac.Sailing], notices: dict[str, list[calmac.Notice]], by_notice: Collection[outcomes.Key], today: date, end: date) -> list[calmac.Sailing]:
     """
-    Sailings CalMac took out of its timetable on days it cancelled outright, as last logged and marked cancelled.
-    CalMac drops a cancelled day's sailings rather than marking them, which would otherwise make the day vanish.
+    Sailings CalMac took out of its timetable that a notice cancelled, or on days it cancelled outright, as last logged and
+    marked cancelled. CalMac drops cancelled sailings rather than marking them, which would otherwise make them vanish.
     """
     cancelled = {
         (code, day)
@@ -75,7 +81,8 @@ def dropped(logged: list[logbook.Row], found: list[calmac.Sailing], notices: dic
             status='CANCELLED',
         )
         for key, r in latest.items()
-        if (r['route_code'], r['sailing_date']) in cancelled and key not in seen
+        if key not in seen and today.isoformat() <= r['sailing_date'] < end.isoformat()
+        and ((r['route_code'], r['sailing_date']) in cancelled or key in by_notice)
     ]
 
 
@@ -147,7 +154,28 @@ def entries(sailings: pd.DataFrame, gusts: pd.Series, risk: np.ndarray) -> list[
     return sorted(rows, key=lambda r: r['departs'])
 
 
-def routes(notices: dict[str, list[calmac.Notice]], now: str) -> list[dict]:
+def unread(notices: dict[str, list[calmac.Notice]], logged: list[logbook.Row], readings: list[logbook.Row]) -> set[tuple[str, str]]:
+    """
+    The (route code, id) of each notice up now whose cancellations we can't vouch for, so the page pauses its predictions: the
+    version up now hasn't been read, or CalMac marks it as cancelling everything and the reading found nothing cancelled.
+    """
+    versions = {(r['route_code'], r['id']): r for r in logged}
+    cancels: dict[tuple[str, str, str], bool] = {}
+    for r in readings:
+        key = (r[logbook.OBSERVED_AT], r['route_code'], r['id'])
+        cancels[key] = cancels.get(key, False) or r['cancelled'] != '[]'
+    found = set()
+    for code, current in notices.items():
+        for n in current:
+            version = versions.get((code, n.id))
+            same = version is not None and version['detail'] == (n.detail or '')
+            found_cancelled = cancels.get((version[logbook.OBSERVED_AT], code, n.id)) if same else None
+            if found_cancelled is None or (n.sub_status == 'ALL_SAILINGS_CANCELLED' and not found_cancelled):
+                found.add((code, n.id))
+    return found
+
+
+def routes(notices: dict[str, list[calmac.Notice]], now: str, unread: Collection[tuple[str, str]]) -> list[dict]:
     """Each route's status and the sailing notices behind it, including ones not up yet. A route is as disrupted as its worst notice."""
     rows = []
     for code, found in notices.items():
@@ -164,6 +192,7 @@ def routes(notices: dict[str, list[calmac.Notice]], now: str) -> list[dict]:
                 'ends': n.ends,
                 'updated_at': n.updated_at,
                 'detail': n.detail,
+                'read': (code, n.id) not in unread,
             } for n in live],
         })
     return rows

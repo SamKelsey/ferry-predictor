@@ -7,6 +7,7 @@ dependencies = [
     "pandas>=2.2",
     "numpy>=2.0",
     "scikit-learn==1.9.1",
+    "anthropic>=2.25,<3",
 ]
 
 [project.optional-dependencies]

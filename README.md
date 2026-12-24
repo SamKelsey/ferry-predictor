@@ -6,9 +6,11 @@ This is an unofficial project, not affiliated with CalMac. Always check [CalMac'
 
 ## How it works
 
-- `ferry.poll` runs every 10 minutes on GitHub Actions. It records the status of every sailing in the next eight days, each route's service notices, the vessels assigned to each route, and the Met Office's weather warnings for Strathclyde, which can come up to a week ahead. Only changes are written, as rows appended to CSV files on the [`data`](../../tree/data) branch. CalMac drops a cancelled sailing from its timetable rather than marking it cancelled, so when a sailing it was listing disappears before its day is over, the poll logs it with the status `REMOVED`.
+- `ferry.poll` runs every 10 minutes on GitHub Actions. It records the status of every sailing in the next eight days, each route's service notices, the vessels assigned to each route, and the Met Office's weather warnings for Strathclyde, which can come up to a week ahead. Only changes are written, as rows appended to CSV files on the [`data`](../../tree/data) branch. CalMac drops a cancelled sailing from its timetable rather than marking it cancelled, so when a sailing it was listing disappears before its day is over, the poll logs it with the status `REMOVED`. If the timetable comes back empty, nothing is logged as removed.
+- `ferry.readings` runs after each poll. CalMac's timetable often never drops a cancelled sailing, and only the notice says so, so this asks Claude which scheduled sailings each new or edited notice cancels and appends the answer to `readings.csv` on the `data` branch, next to the notice it came from. It can only pick from the sailings in the timetable, and a notice it can't read is tried again at the next poll. When upcoming cancellations change, it republishes the site. It needs an `ANTHROPIC_API_KEY` Actions secret and does nothing without one. The model is Claude Haiku 5.5 unless a `NOTICE_MODEL` Actions variable names another.
+- `ferry.outcomes` decides which sailings were cancelled, from the timetable and the readings together. The site, the model's recent cancellations and `ferry.score` all use it.
 - `ferry.forecasts` runs every 3 hours on GitHub Actions and saves each new 00:00 and 12:00 run of three forecasts for the next eight days to `forecasts/` on the `data` branch, every 3 hours of forecast time: ECMWF's main forecast, a summary of ECMWF's 51-member ensemble (gust spread and the share of members over 30, 35 and 40 knots), and Météo-France's wave forecast. Open-Meteo doesn't keep past runs of these, so they're saved now to test against GFS later.
-- `ferry.predict` takes the next eight days of sailings from CalMac the latest GFS forecast from [Open-Meteo](https://open-meteo.com/), and each route's cancellations over the last 1, 7 and 28 days from the poll's logs, and writes each sailing's chance of sailing to `predictions.json`. Sailings CalMac has already cancelled get no prediction.
+- `ferry.predict` takes the next eight days of sailings from CalMac the latest GFS forecast from [Open-Meteo](https://open-meteo.com/), and each route's cancellations over the last 1, 7 and 28 days from the poll's logs, and writes each sailing's chance of sailing to `predictions.json`. Sailings CalMac has already cancelled, in its timetable or a notice, get no prediction. Today's predictions for a route pause while it has a disruption notice that hasn't been read.
 - The site in `web/` is a static React page that reads `predictions.json`. The publish workflow regenerates the predictions and redeploys it to GitHub Pages every hour.
 - Each time the publish workflow regenerates the predictions, it also appends any that changed to `predictions.csv` on the `data` branch, with each sailing's days ahead and the model that scored it, so they can later be checked against what actually sailed.
 - `ferry.train` fits the model in `models/model.joblib`. It learns from every Arran sailing since March 2021 in CalMac's response to freedom of information request FOI 4405, using the GFS forecasts that existed at the time and each route's recent cancellations. A route's cancellations are known up to the day before a prediction is made, so there is a classifier for each number of days ahead. Its probabilities are calibrated separately for each day of lead time, against forecasts made that many days before each sailing, so they become less certain further ahead. The FOI data itself is not in this repository.
@@ -35,6 +37,12 @@ Poll once into a local folder:
 
 ```bash
 .venv/bin/python -m ferry.poll data
+```
+
+Read the notices in a local folder that haven't been read yet, up to 25 at a time:
+
+```bash
+ANTHROPIC_API_KEY=... .venv/bin/python -m ferry.readings data
 ```
 
 Predict the next eight days, logging them to a CSV and reading recent cancellations from a checkout of the `data` branch:

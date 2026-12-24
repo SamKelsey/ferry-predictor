@@ -851,23 +851,15 @@ h1 {
   color: var(--ink-soft);
 }
 
-/* Shown with the range in Deep dive. Its meter is neutral, as colour already says how likely the ferry is to sail. */
+/* Its meter is neutral, as colour already says how likely the ferry is to sail. */
 .confidence {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   color: var(--ink);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s, visibility 0.3s;
 }
 
-.deep .confidence {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* On a phone it would wrap and leave a gap while hidden, so it goes in the free space under the arrival time. */
+/* On a phone it doesn't fit beside the gusts, so it goes in the free space under the arrival time. */
 @media (max-width: 30rem) {
   .sailing { position: relative; }
 
@@ -1122,7 +1114,6 @@ h1 {
   .water,
   .buoy,
   .drawer,
-  .confidence,
   .thumb,
   .choice,
   .choice button,

@@ -174,3 +174,28 @@ observed_at,route_code,id,title,model,prompt_sha256,last_day,cancelled,running
 2026-11-29T10:01:19+00:00,003,routestatus-8679b383-3544-4b58-bf0b-3d015de0f8c1,Sunday 29 November  ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,"[[""Brodick"", ""Ardrossan"", ""2026-11-29T19:20:00.000Z""]]",[]
 2026-11-29T09:50:56+00:00,003,routestatus-8679b383-3544-4b58-bf0b-3d015de0f8c1,Sunday 29 November  ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
 2026-11-29T09:40:56+00:00,003,routestatus-8679b383-3544-4b58-bf0b-3d015de0f8c1,Sunday 29 November  ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
+2026-11-29T09:20:57+00:00,301,routestatus-98e96cc2-23d9-4d44-9ee8-5dc6b5cb1f65,Sunday 29 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,"[[""Troon"", ""Brodick"", ""2026-11-29T10:00:00.000Z""], [""Brodick"", ""Troon"", ""2026-11-29T11:50:00.000Z""]]",[]
+2026-11-29T09:10:58+00:00,301,routestatus-98e96cc2-23d9-4d44-9ee8-5dc6b5cb1f65,Sunday 29 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,"[[""Troon"", ""Brodick"", ""2026-11-29T10:00:00.000Z""], [""Brodick"", ""Troon"", ""2026-11-29T11:50:00.000Z""]]",[]
+2026-11-29T06:20:58+00:00,003,routestatus-8679b383-3544-4b58-bf0b-3d015de0f8c1,Sunday 29 November  ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
+2026-11-29T06:10:58+00:00,003,routestatus-8679b383-3544-4b58-bf0b-3d015de0f8c1,Sunday 29 November  ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
+2026-11-29T06:10:58+00:00,301,routestatus-98e96cc2-23d9-4d44-9ee8-5dc6b5cb1f65,Sunday 29 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
+2026-11-28T17:01:20+00:00,003,routestatus-8679b383-3544-4b58-bf0b-3d015de0f8c1,Sunday 29 November  ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
+2026-11-28T16:10:53+00:00,301,routestatus-98e96cc2-23d9-4d44-9ee8-5dc6b5cb1f65,Sunday 29 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
+2026-11-28T12:01:21+00:00,301,routestatus-21b14c96-fb38-4abe-91c4-23b8d6b5abfc,Monday 30 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-30,[],[]
+2026-11-28T12:01:21+00:00,301,routestatus-98e96cc2-23d9-4d44-9ee8-5dc6b5cb1f65,Sunday 29 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
+2026-11-28T11:20:54+00:00,003,routestatus-8679b383-3544-4b58-bf0b-3d015de0f8c1,Sunday 29 November  ,claude-haiku-5-5,fd0c7e21af76,2026-11-29,[],[]
+2026-11-28T11:10:53+00:00,003,routestatus-1a1cac6d-10dc-4dba-aeba-e34e18140b09,Monday 30 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-30,[],[]
+2026-11-28T05:40:57+00:00,003,routestatus-9fd60278-e1cc-4a21-bb54-e3029962e429,Saturday 28 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-28,"[[""Brodick"", ""Ardrossan"", ""2026-11-28T13:55:00.000Z""], [""Ardrossan"", ""Brodick"", ""2026-11-28T15:20:00.000Z""]]","[[""Brodick"", ""Ardrossan"", ""2026-11-28T16:40:00.000Z""]]"
+2026-11-28T05:10:57+00:00,003,routestatus-9fd60278-e1cc-4a21-bb54-e3029962e429,Saturday 28 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-28,"[[""Brodick"", ""Ardrossan"", ""2026-11-28T13:55:00.000Z""], [""Ardrossan"", ""Brodick"", ""2026-11-28T15:20:00.000Z""]]","[[""Brodick"", ""Ardrossan"", ""2026-11-28T16:40:00.000Z""]]"
+2026-11-27T20:01:21+00:00,003,routestatus-9fd60278-e1cc-4a21-bb54-e3029962e429,Saturday 28 November ,claude-haiku-5-5,fd0c7e21af76,2026-11-28,"[[""Brodick"", ""Ardrossan"", ""2026-11-28T13:55:00.000Z""], [""Ardrossan"", ""Brodick"", ""2026-11-28T15:20:00.000Z""]]","[[""Brodick"", ""Ardrossan"", ""2026-11-28T16:40:00.000Z""]]"
+2026-11-27T12:20:59+00:00,301,routestatus-9dee8fc4-94ef-44e3-acbc-970ec7eaaead,Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,[],[]
+2026-11-27T12:10:54+00:00,301,routestatus-9dee8fc4-94ef-44e3-acbc-970ec7eaaead,Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,[],[]
+2026-11-27T05:20:52+00:00,003,routestatus-e07113f0-3d16-448b-99c9-10eed1f933ad,Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,"[[""Ardrossan"", ""Brodick"", ""2026-11-27T07:00:00.000Z""]]","[[""Brodick"", ""Ardrossan"", ""2026-11-27T08:20:00.000Z""]]"
+2026-11-27T05:20:52+00:00,301,routestatus-9dee8fc4-94ef-44e3-acbc-970ec7eaaead,Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,[],[]
+2026-11-26T21:01:18+00:00,003,routestatus-e07113f0-3d16-448b-99c9-10eed1f933ad,Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,"[[""Ardrossan"", ""Brodick"", ""2026-11-27T07:00:00.000Z""]]","[[""Brodick"", ""Ardrossan"", ""2026-11-27T08:20:00.000Z""]]"
+2026-11-26T19:50:52+00:00,301,routestatus-9dee8fc4-94ef-44e3-acbc-970ec7eaaead,Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,[],[]
+2026-11-26T15:31:11+00:00,003,routestatus-e07113f0-3d16-448b-99c9-10eed1f933ad,Thursday 26 - Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,"[[""Brodick"", ""Ardrossan"", ""2026-11-26T19:20:00.000Z""], [""Ardrossan"", ""Brodick"", ""2026-11-27T07:00:00.000Z""]]","[[""Brodick"", ""Ardrossan"", ""2026-11-27T08:20:00.000Z""]]"
+2026-11-26T15:11:01+00:00,003,routestatus-e07113f0-3d16-448b-99c9-10eed1f933ad,Thursday 26 - Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,"[[""Brodick"", ""Ardrossan"", ""2026-11-26T19:20:00.000Z""], [""Ardrossan"", ""Brodick"", ""2026-11-27T07:00:00.000Z""]]","[[""Brodick"", ""Ardrossan"", ""2026-11-27T08:20:00.000Z""]]"
+2026-11-26T14:31:11+00:00,003,routestatus-e07113f0-3d16-448b-99c9-10eed1f933ad,Thursday 26 - Friday 27 November,claude-haiku-5-5,fd0c7e21af76,2026-11-27,[],[]
+2026-11-26T12:31:11+00:00,003,routestatus-e07113f0-3d16-448b-99c9-10eed1f933ad,Thursday 26 November,claude-haiku-5-5,fd0c7e21af76,2026-11-26,[],[]
+2026-11-26T05:10:55+00:00,003,routestatus-e07113f0-3d16-448b-99c9-10eed1f933ad,Thursday 26 November,claude-haiku-5-5,fd0c7e21af76,2026-11-26,[],[]

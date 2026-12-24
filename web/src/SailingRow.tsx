@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { ConfidenceLabel } from './ConfidenceKey'
 import { FerryDrawing } from './Ferry'
 import { LikelyRange } from './LikelyRange'
-import { SERVICE_STATUS, confidence, eitherWay, localTime, outlook, type Sailing } from './predictions'
+import { SERVICE_STATUS, confidence, localTime, outlook, type Sailing } from './predictions'
 
 type Props = {
   sailing: Sailing
@@ -22,9 +22,8 @@ export function SailingRow({ sailing, now, index, disrupted, deepDive }: Props) 
   const paused = disrupted && !cancelled
   const departed = passed && !paused
   const chance = sailing.chance_of_sailing
-  const open = eitherWay(sailing)
   const sureness = confidence(sailing)
-  const state = cancelled ? 'cancelled' : departed ? 'departed' : paused ? 'paused' : chance === null ? 'unknown' : open ? 'open' : outlook(chance)
+  const state = cancelled ? 'cancelled' : departed ? 'departed' : paused ? 'paused' : chance === null ? 'unknown' : outlook(chance)
   const predicted = !cancelled && !departed && !paused && chance !== null
   const range = sailing.usually_ends_up
 
@@ -43,7 +42,7 @@ export function SailingRow({ sailing, now, index, disrupted, deepDive }: Props) 
             <span className="chance">{Math.round(chance * 100)}%</span>
             <span className="reading">
               <span className="meaning">chance it sails</span>
-              <span className="headline">{open ? 'Could go either way' : `Ferry ${outlook(chance)}`}</span>
+              <span className="headline">Ferry {outlook(chance)}</span>
             </span>
             <span className={`track${range ? ' ranged' : ''}`} aria-hidden="true" style={{ '--chance': `${chance * 100}%` } as CSSProperties}>
               <span className="sea" />

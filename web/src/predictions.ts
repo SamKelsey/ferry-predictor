@@ -82,14 +82,6 @@ export function outlook(chance: number): Outlook {
   return 'unlikely'
 }
 
-/**
- * Whether a sailing could still go either way: predictions like it end up anywhere from unlikely to fairly likely by the day.
- * One that's already hopeful keeps its own label, as most of those hold.
- */
-export function eitherWay({ chance_of_sailing: chance, usually_ends_up: range }: Pick<Sailing, 'chance_of_sailing' | 'usually_ends_up'>): boolean {
-  return chance !== null && chance < 0.7 && !!range && range[0] < 0.4 && range[1] > 0.6
-}
-
 export type Confidence = 'high' | 'medium' | 'low'
 
 /**
@@ -97,9 +89,11 @@ export type Confidence = 'high' | 'medium' | 'low'
  * the prediction moving, not whether the ferry sails. Null when there's no range, as on the day itself.
  */
 export function confidence(sailing: Pick<Sailing, 'chance_of_sailing' | 'usually_ends_up'>): Confidence | null {
-  const range = sailing.usually_ends_up
-  if (sailing.chance_of_sailing === null || !range) return null
+  const { chance_of_sailing: chance, usually_ends_up: range } = sailing
+  if (chance === null || !range) return null
   const points = Math.round((range[1] - range[0]) * 100)
-  if (points >= 50 || eitherWay(sailing)) return 'low'
+  // Below hopeful, a narrower range is still low confidence if it runs from unlikely to fairly likely.
+  const eitherWay = chance < 0.7 && range[0] < 0.4 && range[1] > 0.6
+  if (points >= 50 || eitherWay) return 'low'
   return points <= 20 ? 'high' : 'medium'
 }

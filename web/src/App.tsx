@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import mark from './mark.svg'
-import { routeFor, routeOn } from './notice'
+import { pauses, routeFor, routeOn } from './notice'
 import { FerryDrawing } from './Ferry'
 import { SailingRow } from './SailingRow'
 import { ServiceStatus } from './ServiceStatus'
 import {
+  SERVICE_STATUS,
   dayLabel,
   days,
   daysBetween,
@@ -21,7 +22,6 @@ const DIRECTIONS: Direction[] = ['To Brodick', 'From Brodick']
 const UNCERTAIN_FROM_DAYS = 3
 const EMAIL = 'samjkelsey1@gmail.com'
 const COPIED_FOR_MS = 2000
-const SERVICE_STATUS = 'https://www.calmac.co.uk/service-status'
 const DEEP_DIVE_KEY = 'ferry-likely.deep-dive'
 
 export function App() {
@@ -52,8 +52,8 @@ export function App() {
   const [from, to] = direction === 'To Brodick' ? [port, 'Brodick'] : ['Brodick', port]
   const route = routeOn(routeFor(predictions.routes, port), selected)
   const disrupted = route?.status !== undefined && route.status !== 'NORMAL'
-  // Notices react to what's happening now, so only today's predictions give way to them.
-  const paused = disrupted && ahead === 0
+  // Notices react to what's happening now, so only today's predictions give way to them, and only until they've been read.
+  const paused = disrupted && ahead === 0 && pauses(route)
 
   return (
     <Page>

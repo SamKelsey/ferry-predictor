@@ -75,4 +75,4 @@ def logged_notice(sub_status: str, starts: str, ends: str, title: str = '') -> d
     ),
 ])
 def test_observed(sailings_log, notices_log, expected):
-    assert history.observed(sailings_log, notices_log, '2026-10-27').cancelled.tolist() == expected
+    assert history.observed(sailings_log, notices_log, [], '2026-10-27').cancelled.tolist() == expected

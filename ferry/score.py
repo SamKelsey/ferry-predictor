@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import brier_score_loss, roc_auc_score
 
-from ferry import poll
+from ferry import logbook, outcomes
 
 SAILING = ['origin', 'destination', 'departs']
 
@@ -14,7 +14,8 @@ SAILING = ['origin', 'destination', 'departs']
 def main(data_dir: Path) -> None:
     predictions = pd.read_csv(data_dir / 'predictions.csv', dtype=str)
     sailings = pd.read_csv(data_dir / 'sailings.csv', dtype=str)
-    table = scored(predictions, sailings, pd.Timestamp(datetime.now(timezone.utc)))
+    readings = logbook.read(data_dir / 'readings.csv')
+    table = scored(predictions, sailings, readings, pd.Timestamp(datetime.now(timezone.utc)))
     if table.empty:
         print('No departed sailings have a prediction yet.')
         return
@@ -23,8 +24,8 @@ def main(data_dir: Path) -> None:
     print(by_band(table).to_string(index=False))
 
 
-def scored(predictions: pd.DataFrame, sailings: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
-    """Each departed sailing's latest prediction before departure at each number of days ahead, with whether CalMac cancelled it."""
+def scored(predictions: pd.DataFrame, sailings: pd.DataFrame, readings: list[logbook.Row], now: pd.Timestamp) -> pd.DataFrame:
+    """Each departed sailing's latest prediction before departure at each number of days ahead, with whether it was cancelled, by the timetable or a notice."""
     predictions = predictions[predictions.chance_of_sailing.fillna('') != '']
     predictions = predictions.assign(
         made_at=pd.to_datetime(predictions.observed_at, utc=True),
@@ -36,7 +37,10 @@ def scored(predictions: pd.DataFrame, sailings: pd.DataFrame, now: pd.Timestamp)
     latest = predictions.sort_values('made_at').groupby([*SAILING, 'days_ahead']).tail(1)
 
     final = sailings.assign(seen_at=pd.to_datetime(sailings.observed_at, utc=True)).sort_values('seen_at').groupby(SAILING).tail(1)
-    final = final[pd.to_datetime(final.departs, utc=True) < now].assign(cancelled=final.status.isin(['CANCELLED', poll.REMOVED]))
+    final = final[pd.to_datetime(final.departs, utc=True) < now]
+
+    cancelled = outcomes.cancelled(sailings.to_dict('records'), readings)
+    final = final.assign(cancelled=[key in cancelled for key in final[SAILING].itertuples(index=False, name=None)])
 
     table = latest.merge(final[[*SAILING, 'cancelled']], on=SAILING)
     return table[[*SAILING, 'days_ahead', 'chance_of_sailing', 'cancelled']].sort_values([*SAILING, 'days_ahead']).reset_index(drop=True)

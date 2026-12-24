@@ -40,7 +40,8 @@ def sailing(observed_at: str, departs: str, status: str) -> dict:
     ),
     pytest.param(
         [prediction('2026-10-19T08:00:00+00:00', EARLY, 1, '0.4')],
-        [sailing('2026-10-18T08:00:00+00:00', EARLY, 'SCHEDULED'), sailing('2026-10-19T09:00:00+00:00', EARLY, 'REMOVED')],
+        [sailing('2026-10-18T08:00:00+00:00', EARLY, 'SCHEDULED'), sailing('2026-10-18T08:00:00+00:00', LATE, 'SCHEDULED'),
+         sailing('2026-10-19T09:00:00+00:00', EARLY, 'REMOVED')],
         [(1, 0.4, True)],
         id='sailing CalMac stopped listing is cancelled',
     ),
@@ -58,7 +59,7 @@ def sailing(observed_at: str, departs: str, status: str) -> dict:
     ),
 ])
 def test_scored(predictions, sailings, expected):
-    table = score.scored(pd.DataFrame(predictions), pd.DataFrame(sailings), NOW)
+    table = score.scored(pd.DataFrame(predictions), pd.DataFrame(sailings), [], NOW)
 
     assert list(table[['days_ahead', 'chance_of_sailing', 'cancelled']].itertuples(index=False, name=None)) == expected
 

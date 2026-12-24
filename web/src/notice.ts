@@ -10,6 +10,8 @@ export type Notice = {
   ends: string
   updated_at: string
   detail: string
+  /** Whether we've worked out which sailings it cancels, so the rest can keep their predictions. */
+  read?: boolean
 }
 
 export type Route = {
@@ -53,6 +55,11 @@ export function routeOn(route: Route | undefined, day: string): Route | undefine
   )
   const status = notices.reduce<RouteStatus>((worst, n) => (ORDER.indexOf(n.status) > ORDER.indexOf(worst) ? n.status : worst), 'NORMAL')
   return { ...route, status, notices }
+}
+
+/** Whether today's predictions should give way to a route's notices: one of them may cancel sailings we haven't marked. */
+export function pauses(route: Route | undefined): boolean {
+  return route !== undefined && route.notices.some((n) => !n.read)
 }
 
 export function label(status: RouteStatus): string {

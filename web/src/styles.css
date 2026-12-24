@@ -671,8 +671,8 @@ h1 {
 
 .deep-dive {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 0.5rem;
+  width: fit-content;
+  margin: 0.5rem 0 0 auto;
   font: 500 0.7rem var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;

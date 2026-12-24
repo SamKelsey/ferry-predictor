@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { confidence, dayLabel, days, eitherWay, localDate, localTime, onRoute, outlook, type Sailing } from './predictions'
+import { confidence, dayLabel, days, localDate, localTime, onRoute, outlook, type Sailing } from './predictions'
 
 function sailing(origin: string, destination: string, departs = '2026-10-18T09:15:00.000Z'): Sailing {
   return {
@@ -79,18 +79,6 @@ describe('outlook', () => {
     { chance: 0.39, expected: 'unlikely' },
   ])('$chance is $expected', ({ chance, expected }) => {
     expect(outlook(chance)).toBe(expected)
-  })
-})
-
-describe('eitherWay', () => {
-  it.each<[string, number | null, [number, number] | null, boolean]>([
-    ['a range from unlikely to likely', 0.45, [0.3, 0.68], true],
-    ['a range that stays low', 0.2, [0.06, 0.4], false],
-    ['already hopeful, with a long way to fall', 0.76, [0.33, 0.96], false],
-    ['no range on the day', 0.5, null, false],
-    ['cancelled', null, null, false],
-  ])('%s', (_, chance_of_sailing, usually_ends_up, expected) => {
-    expect(eitherWay({ chance_of_sailing, usually_ends_up })).toBe(expected)
   })
 })
 

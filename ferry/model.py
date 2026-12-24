@@ -36,8 +36,13 @@ def risk(model: Model, features: pd.DataFrame, leads: np.ndarray) -> np.ndarray:
         rows = leads == lead
         if rows.any():
             scores = model.classifiers[lead].predict_proba(features[rows])[:, 1]
-            calibrated[rows] = calibration_for_lead.predict_proba(_logit(scores))[:, 1]
-    return np.clip(calibrated, 0.01, 0.99)
+            calibrated[rows] = calibrate(calibration_for_lead, scores)
+    return calibrated
+
+
+def calibrate(calibration: LogisticRegression, scores: np.ndarray) -> np.ndarray:
+    """Classifier scores as calibrated chances of cancellation, never fully certain."""
+    return np.clip(calibration.predict_proba(_logit(scores))[:, 1], 0.01, 0.99)
 
 
 def save(model: Model, path: Path) -> None:

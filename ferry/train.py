@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from ferry import features, foi, model, openmeteo
+from ferry import features, foi, model, openmeteo, ranges
 
 ARCHIVE_START = pd.Timestamp('2021-03-23')
 PREVIOUS_RUNS_START = pd.Timestamp('2024-02-01')
@@ -32,10 +32,9 @@ def main(foi_path: Path, model_path: Path) -> None:
         print(f'{lead} days ahead: AUC {roc_auc_score(cancelled, scores[lead]):.3f} on {len(cancelled)} sailings')
 
     fitted = {days_before: model.classifier().fit(learn[days_before], y) for days_before in DAYS_BEFORE}
-    model.save(model.Model(
-        classifiers={lead: fitted[max(lead, 1)] for lead in LEADS},
-        calibrations={lead: model.calibration(scores[lead], cancelled) for lead in LEADS},
-    ), model_path)
+    calibrations = {lead: model.calibration(scores[lead], cancelled) for lead in LEADS}
+    model.save(model.Model(classifiers={lead: fitted[max(lead, 1)] for lead in LEADS}, calibrations=calibrations), model_path)
+    ranges.save(ranges.build({lead: 1 - model.calibrate(calibrations[lead], scores[lead]) for lead in LEADS}), model_path.with_name('ranges.json'))
 
 
 def out_of_sample(learn: dict[int, pd.DataFrame], ahead: dict[int, pd.DataFrame], y: pd.Series, years: pd.Series) -> tuple[dict[int, np.ndarray], pd.Series]:

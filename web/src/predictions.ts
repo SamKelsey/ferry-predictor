@@ -9,15 +9,10 @@ export type Sailing = {
   status: string
   gust_knots: number | null
   chance_of_sailing: number | null
+  /** The low and high chance that predictions like this one usually end up between by the day of sailing. Null on the day. */
+  usually_ends_up?: [number, number] | null
   /** The title of the CalMac notice that cancelled it, if that's how we know. */
   cancelled_by?: string | null
-  /** The chance the page showed at the end of every hour, grouped by day, oldest first, up to now. */
-  history?: DayOfForecasts[]
-}
-
-export type DayOfForecasts = {
-  date: string
-  chances: number[]
 }
 
 export type Predictions = {
@@ -87,31 +82,24 @@ export function outlook(chance: number): Outlook {
   return 'unlikely'
 }
 
-export type DayPercentiles = {
-  date: string
-  p10: number
-  p50: number
-  p90: number
+/**
+ * Whether a sailing could still go either way: predictions like it end up anywhere from unlikely to fairly likely by the day.
+ * One that's already hopeful keeps its own label, as most of those hold.
+ */
+export function eitherWay({ chance_of_sailing: chance, usually_ends_up: range }: Pick<Sailing, 'chance_of_sailing' | 'usually_ends_up'>): boolean {
+  return chance !== null && chance < 0.7 && !!range && range[0] < 0.4 && range[1] > 0.6
 }
 
-/** Each day's 10th, 50th and 90th percentiles of its hourly forecasts, interpolating between them. */
-export function dailyPercentiles(history: DayOfForecasts[]): DayPercentiles[] {
-  return history.map(({ date, chances }) => {
-    const sorted = [...chances].sort((a, b) => a - b)
-    return { date, p10: percentile(sorted, 0.1), p50: percentile(sorted, 0.5), p90: percentile(sorted, 0.9) }
-  })
-}
+export type Confidence = 'high' | 'medium' | 'low'
 
-function percentile(sorted: number[], q: number): number {
-  const at = (sorted.length - 1) * q
-  const below = Math.floor(at)
-  const above = Math.ceil(at)
-  return sorted[below] + (sorted[above] - sorted[below]) * (at - below)
-}
-
-/** A chart range around some chances: out to the next 10% either side, plus 10% of room, within 0–100%. */
-export function chartRange(chances: number[]): [number, number] {
-  const low = Math.max(0, Math.floor(Math.min(...chances) * 10) / 10 - 0.1)
-  const high = Math.min(1, Math.ceil(Math.max(...chances) * 10) / 10 + 0.1)
-  return [low, high]
+/**
+ * How much to trust that a prediction will hold until the day, from how wide a range predictions like it end up in. This is about
+ * the prediction moving, not whether the ferry sails. Null when there's no range, as on the day itself.
+ */
+export function confidence(sailing: Pick<Sailing, 'chance_of_sailing' | 'usually_ends_up'>): Confidence | null {
+  const range = sailing.usually_ends_up
+  if (sailing.chance_of_sailing === null || !range) return null
+  const points = Math.round((range[1] - range[0]) * 100)
+  if (points >= 50 || eitherWay(sailing)) return 'low'
+  return points <= 20 ? 'high' : 'medium'
 }

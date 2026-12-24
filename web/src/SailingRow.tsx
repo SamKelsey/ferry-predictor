@@ -1,32 +1,35 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { ConfidenceLabel } from './ConfidenceKey'
 import { FerryDrawing } from './Ferry'
-import { ForecastHistory } from './ForecastHistory'
-import { SERVICE_STATUS, localTime, outlook, type Sailing } from './predictions'
+import { LikelyRange } from './LikelyRange'
+import { SERVICE_STATUS, confidence, eitherWay, localTime, outlook, type Sailing } from './predictions'
 
 type Props = {
   sailing: Sailing
   now: number
-  today: string
   index: number
   disrupted: boolean
-  /** Whether the visitor turned on Deep dive, which charts how each sailing's forecast has moved. */
+  /** Whether the visitor turned on Deep dive, which marks out how far each sailing's prediction could still move. */
   deepDive: boolean
 }
 
-
-export function SailingRow({ sailing, now, today, index, disrupted, deepDive }: Props) {
+export function SailingRow({ sailing, now, index, disrupted, deepDive }: Props) {
+  // The range opens out from the ferry, so it waits for the ferry to finish sailing in.
+  const [arrived, setArrived] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const cancelled = sailing.status === 'CANCELLED'
   const passed = !cancelled && Date.parse(sailing.rescheduled_departs ?? sailing.departs) < now
   // On a disrupted day only CalMac can say what sails, including whether a past sailing really left.
   const paused = disrupted && !cancelled
   const departed = passed && !paused
   const chance = sailing.chance_of_sailing
-  const state = cancelled ? 'cancelled' : departed ? 'departed' : paused ? 'paused' : chance === null ? 'unknown' : outlook(chance)
-  // In Deep dive the chart takes the wave's place, ferry and all, once there's history to chart.
-  const charted = deepDive && !paused && (sailing.history?.length ?? 0) > 0
+  const open = eitherWay(sailing)
+  const sureness = confidence(sailing)
+  const state = cancelled ? 'cancelled' : departed ? 'departed' : paused ? 'paused' : chance === null ? 'unknown' : open ? 'open' : outlook(chance)
+  const predicted = !cancelled && !departed && !paused && chance !== null
+  const range = sailing.usually_ends_up
 
   return (
-    <li className={`sailing ${state}${passed ? ' passed' : ''}`} style={{ '--index': index } as CSSProperties}>
+    <li className={`sailing ${state}${passed ? ' passed' : ''}${deepDive && arrived ? ' deep' : ''}`} style={{ '--index': index } as CSSProperties}>
       <div className="times">
         <span className="departs">{localTime(sailing.departs)}</span>
         <span className="arrives">arrives {localTime(sailing.arrives)}</span>
@@ -35,25 +38,24 @@ export function SailingRow({ sailing, now, today, index, disrupted, deepDive }: 
       <div className="verdict">
         {cancelled && <span className="headline">Cancelled by CalMac</span>}
         {departed && <span className="headline">Departed</span>}
-        {!cancelled && !departed && !paused && chance !== null && (
+        {predicted && (
           <>
             <span className="chance">{Math.round(chance * 100)}%</span>
             <span className="reading">
               <span className="meaning">chance it sails</span>
-              <span className="headline">Ferry {outlook(chance)}</span>
+              <span className="headline">{open ? 'Could go either way' : `Ferry ${outlook(chance)}`}</span>
             </span>
-            {!charted && (
-              <span className="track" aria-hidden="true" style={{ '--chance': `${chance * 100}%` } as CSSProperties}>
-                <span className="sea" />
-                <span className="fill" />
-                {state === 'unlikely' && <Gust />}
-                <span className="marker">
-                  <FerryDrawing width={40} height={22} />
-                  {state === 'unlikely' && <span className="shout">whoa!</span>}
-                </span>
-                {state === 'likely' && <Celebration />}
+            <span className={`track${range ? ' ranged' : ''}`} aria-hidden="true" style={{ '--chance': `${chance * 100}%` } as CSSProperties}>
+              <span className="sea" />
+              <span className="fill" />
+              {range && <LikelyRange range={range} />}
+              {state === 'unlikely' && <Gust />}
+              <span className="marker" onAnimationEnd={(e) => e.target === e.currentTarget && setArrived(true)}>
+                <FerryDrawing width={40} height={22} />
+                {state === 'unlikely' && <span className="shout">whoa!</span>}
               </span>
-            )}
+              {state === 'likely' && <Celebration />}
+            </span>
           </>
         )}
       </div>
@@ -67,9 +69,8 @@ export function SailingRow({ sailing, now, today, index, disrupted, deepDive }: 
           <span className="status">CalMac: {sailing.status.toLowerCase().replaceAll('_', ' ')}</span>
         )}
         {sailing.gust_knots !== null && !cancelled && !departed && !paused && <span>Gusts {sailing.gust_knots} kn</span>}
+        {predicted && sureness && <ConfidenceLabel level={sureness} />}
       </div>
-
-      {charted && <ForecastHistory sailing={sailing} today={today} index={index} />}
     </li>
   )
 }

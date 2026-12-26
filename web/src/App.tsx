@@ -10,8 +10,8 @@ import {
   days,
   load,
   localDate,
+  mainlandPort,
   onRoute,
-  sailingId,
   type Direction,
   type Port,
   type Predictions,
@@ -100,7 +100,7 @@ export function App() {
       ) : (
         <ol className="sailings" key={`${port}-${direction}-${selected}`}>
           {sailings.map((s, i) => (
-            <SailingRow key={sailingId(s)} sailing={s} port={port} now={now} index={i} disrupted={paused} deepDive={deepDive} />
+            <SailingRow key={`${s.departs}-${mainlandPort(s)}`} sailing={s} port={port} now={now} index={i} disrupted={paused} deepDive={deepDive} />
           ))}
         </ol>
       )}

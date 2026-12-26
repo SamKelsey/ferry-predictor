@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { confidence, dayLabel, days, localDate, localTime, onRoute, outlook, type Sailing } from './predictions'
+import { confidence, dayLabel, days, describeChange, localDate, localTime, onRoute, outlook, type Sailing } from './predictions'
 
 function sailing(origin: string, destination: string, departs = '2026-10-18T09:15:00.000Z'): Sailing {
   return {
@@ -52,6 +52,35 @@ describe('days', () => {
       sailing('Brodick', 'Troon', '2026-10-18T07:00:00Z'),
     ]
     expect(days(sailings)).toEqual(['2026-10-18', '2026-10-19'])
+  })
+})
+
+describe('describeChange', () => {
+  const morning = '2026-12-27T07:30:00.000Z'
+  const midday = '2026-12-27T11:50:00.000Z'
+  it.each([
+    { name: 'an extra sailing', s: sailing('Brodick', 'Troon', morning), port: 'Troon', expected: ['New sailing'] },
+    { name: 'an earlier time', s: { ...sailing('Brodick', 'Troon', morning), moved_from: midday }, port: 'Troon', expected: ['Moved earlier from 11:50'] },
+    {
+      name: 'a delay and another port, on the usual port\'s page',
+      s: { ...sailing('Troon', 'Brodick', midday), moved_from: morning, usual_port: 'Ardrossan' as const },
+      port: 'Ardrossan',
+      expected: ['Delayed from 07:30', 'Leaves from Troon, not Ardrossan'],
+    },
+    {
+      name: 'a delay and another port, on that port\'s page',
+      s: { ...sailing('Troon', 'Brodick', midday), moved_from: morning, usual_port: 'Ardrossan' as const },
+      port: 'Troon',
+      expected: ['Diverted from Ardrossan, originally 07:30'],
+    },
+    {
+      name: 'arriving at another port, on that port\'s page',
+      s: { ...sailing('Brodick', 'Troon', morning), usual_port: 'Ardrossan' as const },
+      port: 'Troon',
+      expected: ['Diverted from Ardrossan'],
+    },
+  ] as const)('$name', ({ s, port, expected }) => {
+    expect(describeChange(s, port)).toEqual(expected)
   })
 })
 

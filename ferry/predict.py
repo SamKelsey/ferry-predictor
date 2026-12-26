@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from ferry import calmac, features, history, logbook, model, openmeteo, outcomes, ranges
+from ferry import calmac, changes, features, history, logbook, model, openmeteo, outcomes, ranges
 from ferry.routes import PORT_PAIRS, ROUTE_CODES
 
 DAYS_AHEAD = 8
@@ -20,7 +20,8 @@ SEVERITY = ['NORMAL', 'BE_AWARE', 'DISRUPTIONS', 'ALL_SAILINGS_CANCELLED']
 
 def main(model_path: Path, out_path: Path, log_path: Path | None, data_dir: Path | None = None) -> None:
     """Predicts the next days' sailings into `out_path`, learning recent cancellations from the poll's logs in `data_dir` if given."""
-    generated_at = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    now = datetime.now(timezone.utc)
+    generated_at = now.isoformat(timespec='seconds')
     today = datetime.now(ZoneInfo('Europe/London')).date()
     end = today + timedelta(days=DAYS_AHEAD)
     notices = {code: calmac.route(code).notices for code in ROUTE_CODES}
@@ -28,9 +29,16 @@ def main(model_path: Path, out_path: Path, log_path: Path | None, data_dir: Path
     logged_sailings = logbook.read(data_dir / 'sailings.csv') if data_dir else []
     logged_notices = logbook.read(data_dir / 'notices.csv') if data_dir else []
     readings = logbook.read(data_dir / 'readings.csv') if data_dir else []
+    change_readings = logbook.read(data_dir / 'change_readings.csv') if data_dir else []
     by_notice = outcomes.cancelled_by_notice(readings)
-    found += dropped(logged_sailings, found, notices, by_notice, today, end)
-    found = [replace(s, status='CANCELLED') if (s.origin, s.destination, s.departs) in by_notice else s for s in found]
+    changed = changes.current(change_readings, logged_sailings, now, up={(code, n.id) for code, ns in notices.items() for n in ns})
+    found += added(changes.as_sailings(changed, logged_sailings), found, today, end)
+    listed = {_key(s) for s in found}
+    moved = {c.replaces: c.key for c in changed.values() if c.replaces and c.key in listed}
+    found += dropped(logged_sailings, found, notices, by_notice.keys() | moved.keys(), today, end)
+    old_slots = [s for s in found if _key(s) in moved]
+    found = [s for s in found if _key(s) not in moved]
+    found = [replace(s, status='CANCELLED') if _key(s) in by_notice else s for s in found]
     sailings = features.timetable(frame(found))
     hourly = features.local(openmeteo.forecast(today - timedelta(days=1), end))
     leads = (sailings.date - pd.Timestamp(today)).dt.days.to_numpy()
@@ -38,7 +46,7 @@ def main(model_path: Path, out_path: Path, log_path: Path | None, data_dir: Path
 
     risk = model.risk(model.load(model_path), X, leads)
 
-    rows = entries(sailings, X.port_gust_window, risk)
+    rows = sorted(entries(sailings, X.port_gust_window, risk) + moved_entries(old_slots, moved), key=lambda r: r['departs'])
     if log_path:
         model_sha256 = hashlib.sha256(model_path.read_bytes()).hexdigest()[:12]
         logbook.record(log_path, log_rows(rows, today, model_sha256), LOG_KEY, generated_at)
@@ -47,14 +55,42 @@ def main(model_path: Path, out_path: Path, log_path: Path | None, data_dir: Path
         key = tuple(row[k] for k in LOG_KEY)
         chance = row['chance_of_sailing']
         row['usually_ends_up'] = None if chance is None else ranges.lookup(moves, _days_ahead(row['departs'], today), chance)
-        row['cancelled_by'] = by_notice[key]['title'].strip() if key in by_notice else None
+        row['cancelled_by'] = by_notice[key]['title'].strip() if row['status'] == 'CANCELLED' and key in by_notice else None
+        if key in changed:
+            change = changed[key]
+            row |= {'changed_by': change.title, 'moved_from': change.moved_from, 'usual_port': change.usual_port, 'bus': change.bus}
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps({'generated_at': generated_at, 'sailings': rows, 'routes': routes(notices, generated_at, unread(notices, logged_notices, readings))}, indent=1))
 
 
+def added(rows: list[logbook.Row], found: list[calmac.Sailing], today: date, end: date) -> list[calmac.Sailing]:
+    """The sailings among `rows` from `today` up to `end` that CalMac's timetable doesn't list."""
+    listed = {_key(s) for s in found}
+    sailings = [calmac.Sailing(**{k: v or None for k, v in r.items() if k != logbook.OBSERVED_AT}) for r in rows]
+    return [s for s in sailings if _key(s) not in listed and today.isoformat() <= s.sailing_date < end.isoformat()]
+
+
+def moved_entries(old_slots: list[calmac.Sailing], moved: dict[outcomes.Key, outcomes.Key]) -> list[dict]:
+    """An entry for each slot a sailing moved out of, pointing to where it went. One that only changed port gets none, as its new entry has the same time."""
+    return [
+        {
+            'origin': s.origin,
+            'destination': s.destination,
+            'departs': s.departs,
+            'arrives': s.arrives,
+            'rescheduled_departs': None,
+            'status': 'MOVED',
+            'gust_knots': None,
+            'chance_of_sailing': None,
+            'moved_to': dict(zip(LOG_KEY, moved[_key(s)])),
+        }
+        for s in old_slots if moved[_key(s)][2] != s.departs
+    ]
+
+
 def dropped(logged: list[logbook.Row], found: list[calmac.Sailing], notices: dict[str, list[calmac.Notice]], by_notice: Collection[outcomes.Key], today: date, end: date) -> list[calmac.Sailing]:
     """
-    Sailings CalMac took out of its timetable that a notice cancelled, or on days it cancelled outright, as last logged and
+    Sailings CalMac took out of its timetable that a notice cancelled or moved, or on days it cancelled outright, as last logged and
     marked cancelled. CalMac drops cancelled sailings rather than marking them, which would otherwise make them vanish.
     """
     cancelled = {
@@ -180,6 +216,10 @@ def log_rows(entries: list[dict], today: date, model_sha256: str) -> list[logboo
             'model_sha256': model_sha256,
         }.items()})
     return rows
+
+
+def _key(sailing: calmac.Sailing) -> outcomes.Key:
+    return (sailing.origin, sailing.destination, sailing.departs)
 
 
 def _days_ahead(departs: str, today: date) -> int:

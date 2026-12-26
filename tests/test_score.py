@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -59,7 +61,7 @@ def sailing(observed_at: str, departs: str, status: str) -> dict:
     ),
 ])
 def test_scored(predictions, sailings, expected):
-    table = score.scored(pd.DataFrame(predictions), pd.DataFrame(sailings), [], NOW)
+    table = score.scored(pd.DataFrame(predictions), pd.DataFrame(sailings), [], [], NOW)
 
     assert list(table[['days_ahead', 'chance_of_sailing', 'cancelled']].itertuples(index=False, name=None)) == expected
 
@@ -89,3 +91,15 @@ def test_by_band():
         {'chance_of_sailing': '50–60%', 'predictions': 1, 'predicted_chance': 0.55, 'sailed': 1.0},
         {'chance_of_sailing': '90–100%', 'predictions': 3, 'predicted_chance': 0.95, 'sailed': pytest.approx(0.667)},
     ]
+
+
+def test_scored_follows_a_moved_sailing():
+    old, new = LATE, '2026-10-20T06:00:00.000Z'
+    sailings = [{**sailing('2026-10-18T08:00:00+00:00', old, 'SCHEDULED'), 'arrives': '2026-10-20T19:20:00.000Z'}, sailing('2026-10-19T09:00:00+00:00', old, 'REMOVED')]
+    moved = {'observed_at': '2026-10-19T08:00:00+00:00', 'route_code': '301', 'id': 'n1', 'title': '', 'buses': '[]',
+             'sailings': json.dumps([['Troon', 'Brodick', new, old, 'Troon']])}
+    predictions = [prediction('2026-10-18T09:00:00+00:00', old, 2, '0.5'), prediction('2026-10-19T10:00:00+00:00', new, 1, '0.8')]
+
+    table = score.scored(pd.DataFrame(predictions), pd.DataFrame(sailings), [], [moved], pd.Timestamp('2026-10-21T00:00:00Z'))
+
+    assert table[['departs', 'chance_of_sailing', 'cancelled']].to_numpy().tolist() == [[new, 0.8, False]]

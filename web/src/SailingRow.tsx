@@ -2,10 +2,13 @@ import { useState, type CSSProperties } from 'react'
 import { ConfidenceLabel } from './ConfidenceKey'
 import { FerryDrawing } from './Ferry'
 import { LikelyRange } from './LikelyRange'
-import { SERVICE_STATUS, confidence, localTime, outlook, type Sailing } from './predictions'
+import { SailingChange } from './SailingChange'
+import { SERVICE_STATUS, confidence, localTime, mainlandPort, outlook, sailingId, type Port, type Sailing } from './predictions'
 
 type Props = {
   sailing: Sailing
+  /** The mainland port the visitor picked, which a switched sailing may no longer use. */
+  port: Port
   now: number
   index: number
   disrupted: boolean
@@ -13,22 +16,23 @@ type Props = {
   deepDive: boolean
 }
 
-export function SailingRow({ sailing, now, index, disrupted, deepDive }: Props) {
+export function SailingRow({ sailing, port, now, index, disrupted, deepDive }: Props) {
   // The range opens out from the ferry, so it waits for the ferry to finish sailing in.
   const [arrived, setArrived] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const cancelled = sailing.status === 'CANCELLED'
-  const passed = !cancelled && Date.parse(sailing.rescheduled_departs ?? sailing.departs) < now
+  const moved = sailing.status === 'MOVED'
+  const passed = !cancelled && !moved && Date.parse(sailing.rescheduled_departs ?? sailing.departs) < now
   // On a disrupted day only CalMac can say what sails, including whether a past sailing really left.
-  const paused = disrupted && !cancelled
+  const paused = disrupted && !cancelled && !moved
   const departed = passed && !paused
   const chance = sailing.chance_of_sailing
   const sureness = confidence(sailing)
-  const state = cancelled ? 'cancelled' : departed ? 'departed' : paused ? 'paused' : chance === null ? 'unknown' : outlook(chance)
-  const predicted = !cancelled && !departed && !paused && chance !== null
+  const state = cancelled ? 'cancelled' : moved ? 'moved' : departed ? 'departed' : paused ? 'paused' : chance === null ? 'unknown' : outlook(chance)
+  const predicted = !cancelled && !moved && !departed && !paused && chance !== null
   const range = sailing.usually_ends_up
 
   return (
-    <li className={`sailing ${state}${passed ? ' passed' : ''}${deepDive && arrived ? ' deep' : ''}`} style={{ '--index': index } as CSSProperties}>
+    <li id={sailingId(sailing)} className={`sailing ${state}${sailing.changed_by && !moved ? ' changed' : ''}${passed ? ' passed' : ''}${deepDive && arrived ? ' deep' : ''}`} style={{ '--index': index } as CSSProperties}>
       <div className="times">
         <span className="departs">{localTime(sailing.departs)}</span>
         <span className="arrives">arrives {localTime(sailing.arrives)}</span>
@@ -36,6 +40,9 @@ export function SailingRow({ sailing, now, index, disrupted, deepDive }: Props) 
 
       <div className="verdict">
         {cancelled && <span className="headline">Cancelled by CalMac</span>}
+        {moved && sailing.moved_to && (
+          <a className="headline" href={`#${sailingId(sailing.moved_to)}`}>{describeMove(sailing, sailing.moved_to)}</a>
+        )}
         {departed && <span className="headline">Departed</span>}
         {predicted && (
           <>
@@ -59,19 +66,27 @@ export function SailingRow({ sailing, now, index, disrupted, deepDive }: Props) 
         )}
       </div>
 
+      {sailing.changed_by && !moved && <SailingChange sailing={sailing} port={port} changedBy={sailing.changed_by} />}
+
       <div className="notes">
         {cancelled && sailing.cancelled_by && <a href={SERVICE_STATUS}>CalMac notice: {sailing.cancelled_by}</a>}
         {sailing.status === 'DELAYED' && sailing.rescheduled_departs && (
           <span className="status">Delayed to {localTime(sailing.rescheduled_departs)}</span>
         )}
-        {!['SCHEDULED', 'CANCELLED', 'DELAYED'].includes(sailing.status) && (
+        {!['SCHEDULED', 'CANCELLED', 'DELAYED', 'MOVED'].includes(sailing.status) && (
           <span className="status">CalMac: {sailing.status.toLowerCase().replaceAll('_', ' ')}</span>
         )}
-        {sailing.gust_knots !== null && !cancelled && !departed && !paused && <span>Gusts {sailing.gust_knots} kn</span>}
+        {sailing.gust_knots !== null && predicted && <span>Gusts {sailing.gust_knots} kn</span>}
         {predicted && sureness && <ConfidenceLabel level={sureness} />}
       </div>
     </li>
   )
+}
+
+function describeMove(from: Sailing, to: NonNullable<Sailing['moved_to']>): string {
+  const port = mainlandPort(to)
+  if (port === mainlandPort(from)) return `Moved to ${localTime(to.departs)}`
+  return to.destination === 'Brodick' ? `Now ${localTime(to.departs)} from ${port}` : `Now ${localTime(to.departs)}, arriving at ${port}`
 }
 
 const CONFETTI_PIECES = 10

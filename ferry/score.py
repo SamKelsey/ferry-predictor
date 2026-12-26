@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import brier_score_loss, roc_auc_score
 
-from ferry import logbook, outcomes
+from ferry import changes, logbook, outcomes
 
 SAILING = ['origin', 'destination', 'departs']
 
@@ -15,7 +15,8 @@ def main(data_dir: Path) -> None:
     predictions = pd.read_csv(data_dir / 'predictions.csv', dtype=str)
     sailings = pd.read_csv(data_dir / 'sailings.csv', dtype=str)
     readings = logbook.read(data_dir / 'readings.csv')
-    table = scored(predictions, sailings, readings, pd.Timestamp(datetime.now(timezone.utc)))
+    change_readings = logbook.read(data_dir / 'change_readings.csv')
+    table = scored(predictions, sailings, readings, change_readings, pd.Timestamp(datetime.now(timezone.utc)))
     if table.empty:
         print('No departed sailings have a prediction yet.')
         return
@@ -24,8 +25,18 @@ def main(data_dir: Path) -> None:
     print(by_band(table).to_string(index=False))
 
 
-def scored(predictions: pd.DataFrame, sailings: pd.DataFrame, readings: list[logbook.Row], now: pd.Timestamp) -> pd.DataFrame:
-    """Each departed sailing's latest prediction before departure at each number of days ahead, with whether it was cancelled, by the timetable or a notice."""
+def scored(
+    predictions: pd.DataFrame, sailings: pd.DataFrame, readings: list[logbook.Row], change_readings: list[logbook.Row], now: pd.Timestamp,
+) -> pd.DataFrame:
+    """
+    Each departed sailing's latest prediction before departure at each number of days ahead, with whether it was cancelled, by the
+    timetable or a notice. Sailings a notice added count too, and the slots it moved them out of don't, as they weren't cancelled.
+    """
+    logged = sailings.fillna('').to_dict('records')
+    changed = changes.current(change_readings, logged, now.to_pydatetime())
+    logged += changes.as_sailings(changed, logged)
+    moved = {c.replaces for c in changed.values()}
+    sailings = pd.DataFrame(logged)
     predictions = predictions[predictions.chance_of_sailing.fillna('') != '']
     predictions = predictions.assign(
         made_at=pd.to_datetime(predictions.observed_at, utc=True),
@@ -39,10 +50,11 @@ def scored(predictions: pd.DataFrame, sailings: pd.DataFrame, readings: list[log
     final = sailings.assign(seen_at=pd.to_datetime(sailings.observed_at, utc=True)).sort_values('seen_at').groupby(SAILING).tail(1)
     final = final[pd.to_datetime(final.departs, utc=True) < now]
 
-    cancelled = outcomes.cancelled(sailings.to_dict('records'), readings)
+    cancelled = outcomes.cancelled(logged, readings)
     final = final.assign(cancelled=[key in cancelled for key in final[SAILING].itertuples(index=False, name=None)])
 
     table = latest.merge(final[[*SAILING, 'cancelled']], on=SAILING)
+    table = table[np.array([key not in moved for key in table[SAILING].itertuples(index=False, name=None)], dtype=bool)]
     return table[[*SAILING, 'days_ahead', 'chance_of_sailing', 'cancelled']].sort_values([*SAILING, 'days_ahead']).reset_index(drop=True)
 
 

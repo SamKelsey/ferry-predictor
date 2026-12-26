@@ -61,6 +61,9 @@ describe('onRoute', () => {
     { name: 'Brodick to Troon is Troon from Brodick', s: sailing('Brodick', 'Troon'), port: 'Troon', direction: 'From Brodick', expected: true },
     { name: 'Brodick to Troon is not Troon to Brodick', s: sailing('Brodick', 'Troon'), port: 'Troon', direction: 'To Brodick', expected: false },
     { name: 'Ardrossan sailings are not on the Troon route', s: sailing('Ardrossan', 'Brodick'), port: 'Troon', direction: 'To Brodick', expected: false },
+    { name: 'a sailing switched to Troon stays on the Ardrossan route', s: { ...sailing('Troon', 'Brodick'), usual_port: 'Ardrossan' }, port: 'Ardrossan', direction: 'To Brodick', expected: true },
+    { name: 'a sailing switched to Troon is also on the Troon route', s: { ...sailing('Brodick', 'Troon'), usual_port: 'Ardrossan' }, port: 'Troon', direction: 'From Brodick', expected: true },
+    { name: 'a switched sailing keeps its direction', s: { ...sailing('Brodick', 'Troon'), usual_port: 'Ardrossan' }, port: 'Ardrossan', direction: 'To Brodick', expected: false },
   ] as const)('$name', ({ s, port, direction, expected }) => {
     expect(onRoute(s, port, direction)).toBe(expected)
   })

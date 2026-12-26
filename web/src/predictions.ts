@@ -13,6 +13,16 @@ export type Sailing = {
   usually_ends_up?: [number, number] | null
   /** The title of the CalMac notice that cancelled it, if that's how we know. */
   cancelled_by?: string | null
+  /** The title of the CalMac notice that added it or changed its time or port. */
+  changed_by?: string | null
+  /** The departure it was moved from, if the notice says. */
+  moved_from?: string | null
+  /** The port it would normally use, if the notice switched it to another. */
+  usual_port?: Port | null
+  /** The shuttle bus between its usual port and its new one that connects with it, if the notice gives a time. */
+  bus?: string | null
+  /** Where a sailing with the status MOVED went. */
+  moved_to?: Pick<Sailing, 'origin' | 'destination' | 'departs'> | null
 }
 
 export type Predictions = {
@@ -68,10 +78,19 @@ export function days(sailings: Sailing[]): string[] {
   return [...new Set(sailings.map((s) => localDate(s.departs)))].sort()
 }
 
+/** Whether a sailing belongs on a route's page. One switched to another port also stays on the page for its usual port. */
 export function onRoute(sailing: Sailing, port: Port, direction: Direction): boolean {
-  return direction === 'To Brodick'
-    ? sailing.origin === port && sailing.destination === 'Brodick'
-    : sailing.origin === 'Brodick' && sailing.destination === port
+  const toBrodick = sailing.destination === 'Brodick'
+  return toBrodick === (direction === 'To Brodick') && (mainlandPort(sailing) === port || sailing.usual_port === port)
+}
+
+/** The end of the crossing that isn't Brodick. */
+export function mainlandPort({ origin, destination }: Pick<Sailing, 'origin' | 'destination'>): string {
+  return destination === 'Brodick' ? origin : destination
+}
+
+export function sailingId({ origin, destination, departs }: Pick<Sailing, 'origin' | 'destination' | 'departs'>): string {
+  return `${origin}-${destination}-${departs}`
 }
 
 export function outlook(chance: number): Outlook {

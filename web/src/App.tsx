@@ -11,6 +11,7 @@ import {
   load,
   localDate,
   onRoute,
+  sailingId,
   type Direction,
   type Port,
   type Predictions,
@@ -46,6 +47,7 @@ export function App() {
   const available = days(predictions.sailings)
   const selected = day !== null && available.includes(day) ? day : available[0]
   const sailings = predictions.sailings.filter((s) => onRoute(s, port, direction) && localDate(s.departs) === selected)
+  const changed = sailings.some((s) => s.changed_by)
   const ranged = deepDive && sailings.some((s) => s.usually_ends_up)
   const [from, to] = direction === 'To Brodick' ? [port, 'Brodick'] : ['Brodick', port]
   const route = routeOn(routeFor(predictions.routes, port), selected)
@@ -88,7 +90,7 @@ export function App() {
 
       {disrupted && sailings.some((s) => s.status !== 'CANCELLED') && (
         <p className={`disruption-note${paused ? ' paused' : ''}`}>
-          <span>{paused ? 'Predictions paused due to disruption' : 'Disruption noted for this day, so double-check'}</span>
+          <span>{paused ? 'Predictions paused due to disruption' : changed ? 'CalMac has changed sailings on this day, so double-check' : 'Disruption noted for this day, so double-check'}</span>
           <a href={SERVICE_STATUS}>Check CalMac</a>
         </p>
       )}
@@ -98,7 +100,7 @@ export function App() {
       ) : (
         <ol className="sailings" key={`${port}-${direction}-${selected}`}>
           {sailings.map((s, i) => (
-            <SailingRow key={s.departs} sailing={s} now={now} index={i} disrupted={paused} deepDive={deepDive} />
+            <SailingRow key={sailingId(s)} sailing={s} port={port} now={now} index={i} disrupted={paused} deepDive={deepDive} />
           ))}
         </ol>
       )}

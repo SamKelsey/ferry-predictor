@@ -148,3 +148,22 @@ def test_dropped_brings_back_a_sailing_a_notice_cancelled():
     found = predict.dropped(logged, [], {}, {('Troon', 'Brodick', '2026-10-27T07:15:00.000Z')}, date(2026, 10, 26), date(2026, 11, 3))
 
     assert [(s.departs, s.status) for s in found] == [('2026-10-27T07:15:00.000Z', 'CANCELLED')]
+
+
+def test_added_leaves_out_listed_sailings_and_other_days():
+    rows = [logged_sailing('301', 'Troon', 'Brodick', '2026-10-27T07:15:00.000Z'), logged_sailing('301', 'Troon', 'Brodick', '2026-10-27T10:15:00.000Z'),
+            logged_sailing('301', 'Troon', 'Brodick', '2026-11-03T07:15:00.000Z', sailing_date='2026-11-03')]
+    [listed] = predict.added(rows[:1], [], date(2026, 10, 26), date(2026, 11, 3))
+
+    assert [s.departs for s in predict.added(rows, [listed], date(2026, 10, 26), date(2026, 11, 3))] == ['2026-10-27T10:15:00.000Z']
+
+
+def test_moved_entries_point_to_the_new_sailing_unless_only_the_port_changed():
+    slots = [calmac.Sailing('2026-10-27', '003', 'Ardrossan', 'Brodick', f'2026-10-27T{t}:00.000Z', '', None, 'SCHEDULED') for t in ('07:00', '12:30')]
+    moved = {('Ardrossan', 'Brodick', '2026-10-27T07:00:00.000Z'): ('Troon', 'Brodick', '2026-10-27T06:30:00.000Z'),
+             ('Ardrossan', 'Brodick', '2026-10-27T12:30:00.000Z'): ('Troon', 'Brodick', '2026-10-27T12:30:00.000Z')}
+
+    [entry] = predict.moved_entries(slots, moved)
+
+    assert (entry['departs'], entry['status'], entry['chance_of_sailing']) == ('2026-10-27T07:00:00.000Z', 'MOVED', None)
+    assert entry['moved_to'] == {'origin': 'Troon', 'destination': 'Brodick', 'departs': '2026-10-27T06:30:00.000Z'}

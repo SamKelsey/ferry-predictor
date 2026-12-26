@@ -359,6 +359,51 @@ h1 {
 }
 .sailing.passed { opacity: 0.45; }
 
+.sailing.changed {
+  grid-template-areas: 'times verdict' '. change' '. notes';
+}
+
+/* Brings a linked sailing to about the middle of the screen rather than the very top. */
+.sailing {
+  scroll-margin-top: calc(50vh - 6rem);
+}
+
+.sailing:target {
+  background: linear-gradient(90deg, transparent, var(--well) 12%, var(--well) 88%, transparent);
+}
+
+.moved .departs {
+  text-decoration: line-through 2px var(--ink-soft);
+}
+
+.moved .times {
+  opacity: 0.55;
+}
+
+.change {
+  grid-area: change;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0.45rem 0 0.35rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--calmac-yellow) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--calmac-yellow) 32%, transparent);
+  font-size: 0.88rem;
+}
+
+.change strong {
+  font-weight: 600;
+  color: var(--calmac-yellow);
+}
+
+.change a {
+  margin-top: 0.15rem;
+  font: 0.74rem var(--mono);
+  color: var(--ink-soft);
+}
+
 .times {
   grid-area: times;
   display: flex;

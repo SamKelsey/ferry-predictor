@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import anthropic
 
-from ferry import calmac, logbook, outcomes
+from ferry import calmac, changes, logbook, outcomes
 from ferry.poll import DAYS_WATCHED
 from ferry.routes import ROUTE_NAMES
 
@@ -58,6 +58,8 @@ def main(data_dir: Path) -> None:
         return
     now = datetime.now(timezone.utc)
     sailings = logbook.read(data_dir / 'sailings.csv')
+    changed = changes.current(logbook.read(data_dir / 'change_readings.csv'), sailings, now)
+    sailings += changes.as_sailings(changed, sailings)
     readings = logbook.read(path)
     before = upcoming(readings, now)
     waiting = pending(logbook.read(data_dir / 'notices.csv'), sailings, readings, now)
@@ -71,12 +73,12 @@ def main(data_dir: Path) -> None:
             failed += 1
             print(f"Couldn't read {notice['id']} from {notice['observed_at']}: {error}")
             continue
-        logbook.append(path, [row(notice, offered, said)])
-    changed = upcoming(logbook.read(path), now) != before
-    print(f'Read {min(len(waiting), MAX_READS) - failed} of {len(waiting)} waiting notices, {failed} failed, upcoming cancellations changed: {changed}')
+        logbook.append(path, [row(notice, offered, without_changed(notice, offered, said, changed))])
+    differs = upcoming(logbook.read(path), now) != before
+    print(f'Read {min(len(waiting), MAX_READS) - failed} of {len(waiting)} waiting notices, {failed} failed, upcoming cancellations changed: {differs}')
     if output := os.environ.get('GITHUB_OUTPUT'):
         with open(output, 'a') as f:
-            f.write(f'changed={str(changed).lower()}\n')
+            f.write(f'changed={str(differs).lower()}\n')
 
 
 def pending(
@@ -140,6 +142,18 @@ def own_words(notice: logbook.Row, offered: list[logbook.Row], said: dict[str, l
     own = {i for i, s in enumerate(offered) if s['route_code'] == notice['route_code']}
     named = {i for i, s in enumerate(offered) if f"{_uk(datetime.fromisoformat(s['departs'])):%H:%M}" in notice['detail']}
     return {'cancelled': [i for i in said['cancelled'] if i in own | named], 'running': [i for i in said['running'] if i in own]}
+
+
+def without_changed(
+    notice: logbook.Row, offered: list[logbook.Row], said: dict[str, list[int]], changed: dict[outcomes.Key, changes.Change],
+) -> dict[str, list[int]]:
+    """
+    The answer without cancellations of sailings the same notice moved to that time. "07:30 (previously 11:50), 11:50 (previously
+    15:30)" can read as cancelling the 11:50.
+    """
+    version = (notice[logbook.OBSERVED_AT], (notice['route_code'], notice['id']))
+    moved_here = {key for key, c in changed.items() if (c.observed_at, c.notice) == version}
+    return {**said, 'cancelled': [i for i in said['cancelled'] if tuple(offered[i][k] for k in outcomes.SAILING) not in moved_here]}
 
 
 def checked(said: dict[str, list[int]], offered: int) -> dict[str, list[int]]:

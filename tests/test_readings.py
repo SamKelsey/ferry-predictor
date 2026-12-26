@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from ferry import logbook, readings
+from ferry import changes, logbook, readings
 
 NOW = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
 
@@ -86,3 +86,14 @@ def test_main(tmp_path, monkeypatch, client, logged, changed):
 
     assert [r['cancelled'] for r in logbook.read(tmp_path / 'readings.csv')] == logged
     assert (tmp_path / 'output').read_text() == changed
+
+
+@pytest.mark.parametrize('observed_at, expected', [
+    pytest.param('2026-11-29T08:00:00+00:00', [], id='moved to that time by the same notice'),
+    pytest.param('2026-11-29T07:00:00+00:00', [0], id='moved by an earlier version'),
+])
+def test_without_changed(observed_at, expected):
+    key = ('Troon', 'Brodick', TODAY['departs'])
+    change = changes.Change(key, observed_at, ('301', 'n1'), '', None, None, None)
+
+    assert readings.without_changed(notice(), [TODAY], {'cancelled': [0], 'running': []}, {key: change})['cancelled'] == expected

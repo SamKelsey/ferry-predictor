@@ -31,7 +31,15 @@ jobs:
 
       - run: python -m ferry.poll data
 
-      # The poll is logged whatever happens here. Notices left unread are tried again next time.
+      # The poll is logged whatever happens in these two. Notices left unread are tried again next time.
+      # Changes go first, so a sailing one notice adds can be cancelled by another.
+      - id: changes
+        run: python -m ferry.change_readings data
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
       - id: readings
         run: python -m ferry.readings data
         continue-on-error: true
@@ -52,8 +60,8 @@ jobs:
             git push
           fi
 
-      - name: Republish the site if cancellations changed
-        if: steps.readings.outputs.changed == 'true'
+      - name: Republish the site if sailings were changed or cancelled
+        if: steps.changes.outputs.changed == 'true' || steps.readings.outputs.changed == 'true'
         run: gh workflow run site.yml
         env:
           GH_TOKEN: ${{ github.token }}

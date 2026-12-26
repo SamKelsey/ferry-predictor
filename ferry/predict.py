@@ -34,10 +34,9 @@ def main(model_path: Path, out_path: Path, log_path: Path | None, data_dir: Path
     changed = changes.current(change_readings, logged_sailings, now, up={(code, n.id) for code, ns in notices.items() for n in ns})
     found += added(changes.as_sailings(changed, logged_sailings), found, today, end)
     listed = {_key(s) for s in found}
-    moved = {c.replaces: c.key for c in changed.values() if c.replaces and c.key in listed}
-    found += dropped(logged_sailings, found, notices, by_notice.keys() | moved.keys(), today, end)
-    old_slots = [s for s in found if _key(s) in moved]
-    found = [s for s in found if _key(s) not in moved]
+    replaced = {c.replaces for c in changed.values() if c.key in listed}
+    found += dropped(logged_sailings, found, notices, by_notice, today, end)
+    found = [s for s in found if _key(s) not in replaced]
     found = [replace(s, status='CANCELLED') if _key(s) in by_notice else s for s in found]
     sailings = features.timetable(frame(found))
     hourly = features.local(openmeteo.forecast(today - timedelta(days=1), end))
@@ -46,7 +45,7 @@ def main(model_path: Path, out_path: Path, log_path: Path | None, data_dir: Path
 
     risk = model.risk(model.load(model_path), X, leads)
 
-    rows = sorted(entries(sailings, X.port_gust_window, risk) + moved_entries(old_slots, moved), key=lambda r: r['departs'])
+    rows = entries(sailings, X.port_gust_window, risk)
     if log_path:
         model_sha256 = hashlib.sha256(model_path.read_bytes()).hexdigest()[:12]
         logbook.record(log_path, log_rows(rows, today, model_sha256), LOG_KEY, generated_at)
@@ -70,27 +69,9 @@ def added(rows: list[logbook.Row], found: list[calmac.Sailing], today: date, end
     return [s for s in sailings if _key(s) not in listed and today.isoformat() <= s.sailing_date < end.isoformat()]
 
 
-def moved_entries(old_slots: list[calmac.Sailing], moved: dict[outcomes.Key, outcomes.Key]) -> list[dict]:
-    """An entry for each slot a sailing moved out of, pointing to where it went. One that only changed port gets none, as its new entry has the same time."""
-    return [
-        {
-            'origin': s.origin,
-            'destination': s.destination,
-            'departs': s.departs,
-            'arrives': s.arrives,
-            'rescheduled_departs': None,
-            'status': 'MOVED',
-            'gust_knots': None,
-            'chance_of_sailing': None,
-            'moved_to': dict(zip(LOG_KEY, moved[_key(s)])),
-        }
-        for s in old_slots if moved[_key(s)][2] != s.departs
-    ]
-
-
 def dropped(logged: list[logbook.Row], found: list[calmac.Sailing], notices: dict[str, list[calmac.Notice]], by_notice: Collection[outcomes.Key], today: date, end: date) -> list[calmac.Sailing]:
     """
-    Sailings CalMac took out of its timetable that a notice cancelled or moved, or on days it cancelled outright, as last logged and
+    Sailings CalMac took out of its timetable that a notice cancelled, or on days it cancelled outright, as last logged and
     marked cancelled. CalMac drops cancelled sailings rather than marking them, which would otherwise make them vanish.
     """
     cancelled = {

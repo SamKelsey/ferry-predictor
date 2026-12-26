@@ -21,8 +21,6 @@ export type Sailing = {
   usual_port?: Port | null
   /** The shuttle bus between its usual port and its new one that connects with it, if the notice gives a time. */
   bus?: string | null
-  /** Where a sailing with the status MOVED went. */
-  moved_to?: Pick<Sailing, 'origin' | 'destination' | 'departs'> | null
 }
 
 export type Predictions = {
@@ -85,12 +83,20 @@ export function onRoute(sailing: Sailing, port: Port, direction: Direction): boo
 }
 
 /** The end of the crossing that isn't Brodick. */
-export function mainlandPort({ origin, destination }: Pick<Sailing, 'origin' | 'destination'>): string {
+export function mainlandPort({ origin, destination }: Sailing): string {
   return destination === 'Brodick' ? origin : destination
 }
 
-export function sailingId({ origin, destination, departs }: Pick<Sailing, 'origin' | 'destination' | 'departs'>): string {
-  return `${origin}-${destination}-${departs}`
+/** What a CalMac notice changed about a sailing, for someone looking at one port's page. One that took no other's place is new. */
+export function describeChange(sailing: Sailing, port: Port): string[] {
+  const { departs, destination, moved_from, usual_port } = sailing
+  if (usual_port && usual_port !== port) {
+    return [`Diverted from ${usual_port}${moved_from ? `, originally ${localTime(moved_from)}` : ''}`]
+  }
+  const changes = []
+  if (moved_from) changes.push(`${departs > moved_from ? 'Delayed' : 'Moved earlier'} from ${localTime(moved_from)}`)
+  if (usual_port) changes.push(`${destination === 'Brodick' ? 'Leaves from' : 'Arrives at'} ${mainlandPort(sailing)}, not ${port}`)
+  return changes.length ? changes : ['New sailing']
 }
 
 export function outlook(chance: number): Outlook {

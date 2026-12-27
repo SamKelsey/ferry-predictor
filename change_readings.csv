@@ -12,3 +12,4 @@ observed_at,route_code,id,title,model,prompt_sha256,sailings,buses
 2026-12-27T08:20:55+00:00,301,routestatus-d35c08d9-ee37-4d2a-9b50-8a75780be845,Sunday 27 December,claude-sonnet-5-6,88e7ba43f809,"[[""Troon"", ""Brodick"", ""2026-12-27T10:00:00.000Z"", null, ""Troon""]]",[]
 2026-12-27T09:41:05+00:00,003,routestatus-0faa5897-4a46-4959-ad95-10f4a6607c59,Until Saturday 2 January,claude-sonnet-5-6,88e7ba43f809,[],[]
 2026-12-27T10:21:14+00:00,301,routestatus-d35c08d9-ee37-4d2a-9b50-8a75780be845,Sunday 27 December,claude-sonnet-5-6,88e7ba43f809,[],[]
+2026-12-27T13:21:04+00:00,003,routestatus-0faa5897-4a46-4959-ad95-10f4a6607c59,Until Saturday 2 January,claude-sonnet-5-6,88e7ba43f809,[],[]

@@ -72,8 +72,12 @@ export function dayLabel(date: string, today: string): string {
   return weekday.format(new Date(date))
 }
 
-export function days(sailings: Sailing[]): string[] {
-  return [...new Set(sailings.map((s) => localDate(s.departs)))].sort()
+/** Every UK date from `today` to the last sailing, including any with no sailings, such as New Year's Day. */
+export function days(sailings: Sailing[], today: string): string[] {
+  const dates = [today, ...sailings.map((s) => localDate(s.departs))].sort()
+  const first = dates[0]
+  const count = daysBetween(first, dates[dates.length - 1]) + 1
+  return Array.from({ length: count }, (_, i) => new Date(Date.parse(first) + i * DAY_MS).toISOString().slice(0, 10))
 }
 
 /** Whether a sailing belongs on a route's page. One switched to another port also stays on the page for its usual port. */

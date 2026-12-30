@@ -44,7 +44,7 @@ export function App() {
 
   const now = Date.now()
   const today = localDate(new Date(now))
-  const available = days(predictions.sailings)
+  const available = days(predictions.sailings, today)
   const selected = day !== null && available.includes(day) ? day : available[0]
   const sailings = predictions.sailings.filter((s) => onRoute(s, port, direction) && localDate(s.departs) === selected)
   const changed = sailings.some((s) => s.changed_by)
@@ -96,7 +96,7 @@ export function App() {
       )}
 
       {sailings.length === 0 ? (
-        <p className="message">No sailings on this route that day.</p>
+        <p className="message">No sailings</p>
       ) : (
         <ol className="sailings" key={`${port}-${direction}-${selected}`}>
           {sailings.map((s, i) => (

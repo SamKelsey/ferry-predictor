@@ -51,7 +51,14 @@ describe('days', () => {
       sailing('Troon', 'Brodick', '2026-10-18T09:15:00Z'),
       sailing('Brodick', 'Troon', '2026-10-18T07:00:00Z'),
     ]
-    expect(days(sailings)).toEqual(['2026-10-18', '2026-10-19'])
+    expect(days(sailings, '2026-10-18')).toEqual(['2026-10-18', '2026-10-19'])
+  })
+
+  it.each([
+    { name: 'a day with no sailings between others', departures: ['2026-12-31T10:15:00.000Z', '2027-01-02T10:15:00.000Z'], today: '2026-12-31', expected: ['2026-12-31', '2027-01-01', '2027-01-02'] },
+    { name: 'today when nothing sails until tomorrow', departures: ['2027-01-02T10:15:00.000Z'], today: '2027-01-01', expected: ['2027-01-01', '2027-01-02'] },
+  ])('includes $name', ({ departures, today, expected }) => {
+    expect(days(departures.map((d) => sailing('Troon', 'Brodick', d)), today)).toEqual(expected)
   })
 })
 

@@ -96,7 +96,7 @@ export function App() {
       )}
 
       {sailings.length === 0 ? (
-        <p className="message">No sailings on this route that day.</p>
+        <p className="message">No sailings</p>
       ) : (
         <ol className="sailings" key={`${port}-${direction}-${selected}`}>
           {sailings.map((s, i) => (

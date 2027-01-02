@@ -671,3 +671,4 @@ observed_at,route_code,id,title,model,prompt_sha256,last_day,cancelled,running
 2026-11-02T10:40:56+00:00,003,routestatus-10ee598e-d211-4fc5-8e5d-43c04f926b5b,Until Further Notice,claude-haiku-5-5,fd0c7e21af76,2027-01-09,[],[]
 2026-10-19T11:31:13+00:00,301,routestatus-7de3f04c-4fa3-4e17-b236-f7202f89e8de,Monday 19 October – Monday 18 January,claude-haiku-5-5,fd0c7e21af76,2027-01-09,[],[]
 2027-01-02T05:11:04+00:00,003,routestatus-0faa5897-4a46-4959-ad95-10f4a6607c59,Until Saturday 2 January,claude-haiku-5-5,fd0c7e21af76,2027-01-09,[],[]
+2027-01-02T06:31:09+00:00,301,routestatus-3ab6897c-c713-4022-829d-ae4dc91334ea,Saturday 2 January ,claude-haiku-5-5,fd0c7e21af76,2027-01-02,[],[]
